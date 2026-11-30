@@ -29,6 +29,7 @@ $rows      = theme_seo_section_normalize_rows($data['rows'] ?? []);
 $badge     = trim((string) ($data['badge'] ?? ''));
 $title     = trim((string) ($data['title'] ?? ''));
 $more_text = trim((string) ($data['more_text'] ?? '')) ?: 'Читать полностью';
+$less_text = trim((string) ($data['less_text'] ?? '')) ?: 'Свернуть';
 
 if (!$rows && $title === '') {
     return;
@@ -157,13 +158,12 @@ $render_row = static function (array $row) use ($gallery_group): void {
           </div>
         </div>
 
-        <?php if (!$is_expanded) : ?>
-          <button type="button" class="seo-section__more" data-seo-more aria-expanded="false" aria-controls="<?= esc_attr($body_id); ?>">
-            <?= esc_html($more_text); ?>
-            <svg viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M11.25 6.25L7.94194 9.55806C7.69786 9.80214 7.30214 9.80214 7.05806 9.55806L3.75 6.25" stroke-linecap="round"/></svg>
-          </button>
-        <?php endif; ?>
-      </div>
+    <button type="button" class="seo-section__more" data-seo-more aria-expanded="<?= $is_expanded ? 'true' : 'false'; ?>" aria-controls="<?= esc_attr($body_id); ?>">
+      <span class="seo-section__more-text"><?= $is_expanded ? esc_html($less_text) : esc_html($more_text); ?></span>
+      <span class="seo-section__more-text-hidden" hidden><?= $is_expanded ? esc_html($more_text) : esc_html($less_text); ?></span>
+      <svg viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M11.25 6.25L7.94194 9.55806C7.69786 9.80214 7.30214 9.80214 7.05806 9.55806L3.75 6.25" stroke-linecap="round"/></svg>
+    </button>
+  </div>
     <?php endif; ?>
   </div>
 </section>

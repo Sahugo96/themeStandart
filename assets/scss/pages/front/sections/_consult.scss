@@ -171,7 +171,7 @@
     width: 100%;
     padding: vw(16px, $mobile) vw(20px, $mobile);
     border: 1px solid var(--consult-border);
-    border-radius: 999px;
+    border-radius: vw(15px, $mobile);
     font-size: vw(14px, $mobile);
     line-height: 1.2;
     color: var(--main-text-color);
@@ -191,47 +191,38 @@
       height: 100%;
       padding: vw(16px, $desktop) vw(50px, $desktop) vw(16px, $desktop) vw(20px, $desktop);
       font-size: vw(14px, $desktop);
+      border-radius: vw(15px, $desktop);
     }
     @media (min-width: $desk_large) {
       padding: vw(16px, $desktop_large) vw(50px, $desktop_large) vw(16px, $desktop_large) vw(20px, $desktop_large);
       font-size: vw(14px, $desktop_large);
+      border-radius: vw(15px, $desktop_large);
     }
   }
 
   &__submit {
+    width: auto;
+    text-wrap: nowrap;
+    height: auto;
     position: relative;
-    flex: none;
     padding: vw(18px, $mobile) vw(20px, $mobile);
-    border: 0;
-    border-radius: 999px;
-    font-weight: 500;
-    font-size: vw(13px, $mobile);
-    line-height: 1.2;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--white-color);
-    background-color: var(--accent-color);
-    cursor: pointer;
-    transition: all 0.3s linear;
+    border-radius: vw(15px, $mobile);
     @media (min-width: $desk) {
+      height: auto;
       margin-left: vw(-30px, $desktop);
       padding: vw(17px, $desktop) vw(20px, $desktop);
-      font-size: vw(14px, $desktop);
+      border-radius: vw(15px, $desktop);
     }
     @media (min-width: $desk_large) {
+      height: auto;
       margin-left: vw(-30px, $desktop_large);
       padding: vw(17px, $desktop_large) vw(20px, $desktop_large);
-      font-size: vw(14px, $desktop_large);
-    }
-    @media (any-hover: hover) {
-      &:hover {
-        background-color: var(--main-text-color);
-      }
+      border-radius: vw(15px, $desktop_large);
     }
     &[disabled] {
-      opacity: 0.6;
-      cursor: default;
+      // opacity: 0.6;
+      pointer-events: none;
+      background-color: var(--additional-gray-color);
     }
   }
 

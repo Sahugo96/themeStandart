@@ -8,6 +8,8 @@ Fancybox.bind('.seo-section [data-fancybox]', {});
 document.querySelectorAll('.seo-section__wrap').forEach((wrap) => {
   const body = wrap.querySelector('[data-seo-body]');
   const btn = wrap.querySelector('[data-seo-more]');
+  const textEl = btn?.querySelector('.seo-section__more-text');
+  const hiddenTextEl = btn?.querySelector('.seo-section__more-text-hidden');
 
   if (!body || !btn || btn.dataset.ready) {
     return;
@@ -37,7 +39,12 @@ document.querySelectorAll('.seo-section__wrap').forEach((wrap) => {
   });
 
   btn.addEventListener('click', () => {
-    wrap.classList.add('is-expanded');
-    btn.setAttribute('aria-expanded', 'true');
+    const expanded = wrap.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    if (textEl && hiddenTextEl) {
+      const tmp = textEl.textContent;
+      textEl.textContent = hiddenTextEl.textContent;
+      hiddenTextEl.textContent = tmp;
+    }
   });
 });

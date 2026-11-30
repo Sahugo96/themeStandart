@@ -3,7 +3,7 @@ const documents_splide = new Splide(".documents__splide", {
   perPage: 4,
   perMove: 1,
   gap: "20px",
-  arrows: false,
+  arrows: true,
   pagination: true,
   updateOnMove: true,
   breakpoints: {
@@ -11,6 +11,7 @@ const documents_splide = new Splide(".documents__splide", {
       perPage: 1,
       perMove: 1,
       gap: "20px",
+      arrows: false,
     },
   },
 }).mount();

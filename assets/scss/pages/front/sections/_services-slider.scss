@@ -3,7 +3,7 @@
 .services {
 
   &__title span {
-    display: block;
+    // display: block;
   }
 
   &__text {
@@ -35,6 +35,7 @@
   // ----- Слайдер -----
   // splide-core прячет .splide до инициализации — без JS карточки всё равно видны.
   &__slider {
+    position: relative;
     visibility: visible;
     transition: opacity 0.3s linear;
     &.loading {
@@ -45,6 +46,64 @@
     .splide__track {
       @media (min-width: $desk) {
         overflow: visible;
+      }
+    }
+  }
+
+  &--slider {
+    
+    .splide__arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: vw(48px, $desktop);
+      height: vw(48px, $desktop);
+      padding: 0;
+      border: 1px solid var(--super-dark-bg-color);
+      border-radius: 50%;
+      background-color: var(--super-dark-bg-color);
+      box-shadow: 0 0px 10px rgba(255, 255, 255, 0.20);
+      cursor: pointer;
+      transition: all 0.3s linear;
+      @media (min-width: $desk_large) {
+        width: vw(48px, $desktop_large);
+        height: vw(48px, $desktop_large);
+      }
+      svg {
+        width: vw(20px, $desktop);
+        height: auto;
+        aspect-ratio: 1/1;
+        stroke: var(--accent-color);
+        @media (min-width: $desk_large) {
+          width: vw(20px, $desktop_large);
+        }
+      }
+      &--prev {
+        left: 0;
+        transform: translate(-50%, -50%);
+      }
+      &--next {
+        right: 0;
+        transform: translate(50%, -50%);
+        svg {
+          transform: rotate(180deg);
+        }
+      }
+      &:disabled {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (any-hover: hover) {
+        &:hover {
+          background-color: var(--accent-color);
+          border-color: var(--accent-color);
+          svg {
+            stroke: var(--white-color);
+          }
+        }
       }
     }
   }
@@ -61,7 +120,6 @@
     }
   }
 
-  // ----- Карточка -----
   &__card {
     display: flex;
     flex-direction: column;

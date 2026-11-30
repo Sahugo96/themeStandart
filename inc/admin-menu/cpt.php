@@ -21,6 +21,30 @@ function register_blog_cpt()
             'rewrite' => array('slug' => 'blog'),
         )
     );
+
+    // Рубрики статей (blog_cat) — регистрируем в теме для независимости от плагинов.
+    if (!taxonomy_exists('blog_cat')) {
+        register_taxonomy(
+            'blog_cat',
+            array('blog'),
+            array(
+                'labels' => array(
+                    'name' => 'Рубрики статей',
+                    'singular_name' => 'Рубрика статьи',
+                    'menu_name' => 'Рубрики статей',
+                    'all_items' => 'Все рубрики',
+                    'add_new_item' => 'Добавить рубрику',
+                    'edit_item' => 'Редактировать рубрику',
+                ),
+                'public' => true,
+                'show_ui' => true,
+                'show_admin_column' => true,
+                'show_in_rest' => true,
+                'hierarchical' => true,
+                'rewrite' => array('slug' => 'blog'),
+            )
+        );
+    }
 }
 
 add_action('init', 'register_service_cpt');

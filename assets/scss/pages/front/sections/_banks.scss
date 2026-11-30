@@ -209,7 +209,6 @@
     }
   }
 
-  // ----- Стрелки: белые кружки на краях контейнера, по центру карточек -----
   .splide__arrow {
     position: absolute;
     top: 50%;
@@ -223,7 +222,7 @@
     border: 1px solid var(--additional-gray-20-color);
     border-radius: 50%;
     background-color: var(--white-color);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
     cursor: pointer;
     transition: all 0.3s linear;
     @media (min-width: $desk_large) {

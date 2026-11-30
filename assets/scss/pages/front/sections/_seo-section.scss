@@ -244,7 +244,21 @@
     }
   }
 
-  &__wrap.is-expanded &__more,
+  &__wrap.is-expanded &__body,
+  &__wrap.is-short &__body {
+    max-height: none;
+
+    &::after {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  &__wrap.is-expanded &__more {
+    svg {
+      transform: scaleY(-1);
+    }
+  }
   &__wrap.is-short &__more {
     display: none;
   }
