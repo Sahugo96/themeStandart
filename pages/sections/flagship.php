@@ -134,7 +134,7 @@ $btn_url   = trim((string) ($data['btn_url'] ?? ''));
           </div>
 
           <?php if (trim((string) ($card['title'] ?? '')) !== '') : ?>
-            <h3 class="flagship__card-title h4-16-20"><?= $card['title']; ?></h3>
+            <div class="flagship__card-title h4-16-20"><?= $card['title']; ?></div>
           <?php endif; ?>
 
           <?php if (trim((string) ($card['text'] ?? '')) !== '') : ?>
@@ -192,7 +192,7 @@ $btn_url   = trim((string) ($data['btn_url'] ?? ''));
     <?php if ($rows) : ?>
       <div class="flagship__other">
         <?php if (trim((string) $data['table_title']) !== '') : ?>
-          <h3 class="flagship__table-title"><?= wp_kses_post($data['table_title']); ?></h3>
+          <div class="flagship__table-title"><?= wp_kses_post($data['table_title']); ?></div>
         <?php endif; ?>
 
         <div class="flagship__table-wrap">

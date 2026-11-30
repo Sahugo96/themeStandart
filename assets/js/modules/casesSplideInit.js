@@ -1,6 +1,3 @@
-// Слайдер «Кейсы»: инициализируем каждую секцию на странице.
-// Экземпляр сохраняем в элементе — фильтр (caseSectionFilter.js) удаляет его
-// перед заменой карточек и создаёт заново.
 document.querySelectorAll(".cases__splide").forEach((el) => {
   if (el.splide) {
     return;
@@ -11,13 +8,14 @@ document.querySelectorAll(".cases__splide").forEach((el) => {
     perMove: 1,
     gap: "20px",
     pagination: true,
-    arrows: false,
+    arrows: true,
     updateOnMove: true,
     breakpoints: {
       991.9: {
         perPage: 1,
         perMove: 1,
         gap: "20px",
+        arrows: false,
       },
     },
   }).mount();

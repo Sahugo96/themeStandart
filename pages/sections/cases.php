@@ -125,7 +125,20 @@ $btn_url = (string) $data['btn_url'];
           <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
             <?php get_template_part('pages/sections/partials/case-card'); ?>
           <?php endwhile; ?>
-        </div>
+</div>
+       </div>
+
+      <div class="splide__arrows splide__arrows--ltr">
+        <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
 
       <div class="splide__bottom">

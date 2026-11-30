@@ -1,13 +1,11 @@
 .programs {
   --programs-soft: var(--beige-light-color, #f8f7f3);
-  --programs-row-even: #fdfcfa;
   --programs-dark: var(--dark-color, #1a2027);
-  --programs-text: var(--gray-60-color, #6f7479);
   --programs-muted: var(--gray-50-color, #9a9da0);
 
   &__table-wrap {
     overflow-x: auto;
-    background-color: var(--white-opa-50-color);
+    background-color: var(--light-stroke-color);
   }
 
   &__table {
@@ -30,6 +28,7 @@
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--programs-muted);
+    transition: all .3s linear;
     &:nth-child(1) {
       width: 21%;
     }
@@ -37,10 +36,6 @@
     &:nth-child(3),
     &:nth-child(4) {
       width: 19%;
-    }
-    &--accent {
-      // font-weight: 700;
-      // color: var(--programs-dark);
     }
     @media (min-width: $desk) {
       padding: vw(28px, $desktop) vw(30px, $desktop);
@@ -69,23 +64,59 @@
   }
 
   &__row {
-    &:nth-child(odd) {
-      background-color: var(--white-opa-50-color);
-    }
-    &:nth-child(even) {
-      background-color: var(--programs-row-even);
-    }
+    background-color: transparent;
     & + & {
       border-top: 1px solid var(--light-stroke-color);
     }
+    
+    @media (any-hover: hover) {
+      transition: all .3s linear;
+      &:hover {
+        background-color: var(--white-opa-50-color);
+      }
+    }
   }
 
+  &:has( .programs__criterion:hover) .programs__criterion,
+  &:has( .programs__criterion:hover) .programs__th:first-child {
+    color: var(--main-text-color);
+    font-weight: 500;
+  }
+  &:has( .programs__row .programs__cell:nth-child(2):hover) .programs__cell:nth-child(2),
+  &:has( .programs__row .programs__cell:nth-child(2):hover) .programs__th:nth-child(2) {
+    color: var(--main-text-color);
+    font-weight: 600;
+  }
+  &:has( .programs__row .programs__cell:nth-child(3):hover) .programs__cell:nth-child(3),
+  &:has( .programs__row .programs__cell:nth-child(3):hover) .programs__th:nth-child(3) {
+    color: var(--main-text-color);
+    font-weight: 600;
+  }
+  &:has( .programs__row .programs__cell:nth-child(4):hover) .programs__cell:nth-child(4),
+  &:has( .programs__row .programs__cell:nth-child(4):hover) .programs__th:nth-child(4) {
+    color: var(--main-text-color);
+    font-weight: 600;
+  }
+  &:has( .programs__row .programs__cell:nth-child(5):hover) .programs__cell:nth-child(5),
+  &:has( .programs__row .programs__cell:nth-child(5):hover) .programs__th:nth-child(5) {
+    color: var(--main-text-color);
+    font-weight: 600;
+  }
+  &:has( .programs__row .programs__cell:nth-child(6):hover) .programs__cell:nth-child(6),
+  &:has( .programs__row .programs__cell:nth-child(6):hover) .programs__th:nth-child(6) {
+    color: var(--main-text-color);
+    font-weight: 600;
+  }
+  
   &__criterion,
   &__cell {
     padding: vw(20px, $mobile) vw(16px, $mobile);
     font-size: vw(13px, $mobile);
     line-height: 1.3;
+    font-weight: 400;
     vertical-align: middle;
+    color: var(--main-text-60-color);
+    transition: all .3s linear;
     @media (min-width: $desk) {
       padding: vw(27px, $desktop) vw(30px, $desktop);
       font-size: vw(14px, $desktop);
@@ -98,15 +129,6 @@
 
   &__criterion {
     font-weight: 400;
-    color: var(--programs-text);
-  }
-
-  &__cell {
-    color: var(--programs-text);
-    &--accent {
-      // font-weight: 700;
-      // color: var(--programs-dark);
-    }
   }
 
   &__foot {

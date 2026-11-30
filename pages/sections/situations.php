@@ -57,7 +57,7 @@ $slides = array_chunk($items, 2);
                       <circle cx="15" cy="15" r="15"/>
                       <path d="M8.5 15h13M16.5 10l5 5-5 5"/>
                     </svg>
-                    <h3 class="situations__card-title"><?= $card['title'] ?? ''; ?></h3>
+                    <div class="situations__card-title"><?= $card['title'] ?? ''; ?></div>
                   </div>
                   <p class="situations__card-text reg-par-14-20"><?= $card['text'] ?? ''; ?></p>
                 </article>

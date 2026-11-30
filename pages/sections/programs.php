@@ -71,19 +71,22 @@ $btn_url = (string) $data['btn_url'];
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($rows as $row) :
+<?php foreach ($rows as $row) :
             $row = is_array($row) ? $row : [];
-            $values_raw = preg_split('/\r\n|\r|\n/', (string) ($row['values'] ?? ''));
-            $values = array_values(array_map('trim', (array) $values_raw));
-          ?>
+            $values_raw = $row['values'] ?? array();
+            $values = array_map(fn($v) => $v['text'] ?? '', (array) $values_raw);
+?>
             <tr class="programs__row">
               <th class="programs__criterion" scope="row"><?= $row['criterion'] ?? ''; ?></th>
 
-              <?php foreach ($columns as $index => $column) :
-                $column = is_array($column) ? $column : [];
-                $accent = !empty($column['accent']) && (string) $column['accent'] === '1';
-                $value = $values[$index] ?? '';
-              ?>
+<?php foreach ($columns as $index => $column) :
+              if ($index === 0) {
+                  continue; // Первая колонка "Категория" — это метка критерия, уже выведена как <th>
+              }
+              $column = is_array($column) ? $column : [];
+              $accent = !empty($column['accent']) && (string) $column['accent'] === '1';
+              $value = $values[$index - 1] ?? '';
+?>
                 <td class="programs__cell<?= $accent ? ' programs__cell--accent' : ''; ?>"><?= $value; ?></td>
               <?php endforeach; ?>
             </tr>

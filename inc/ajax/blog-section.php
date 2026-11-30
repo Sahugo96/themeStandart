@@ -140,13 +140,13 @@ ob_start();
 
                     <div class="splide__pagination"></div>
 
-                    <a class="blog-section__btn default-btn" href="<?= theme_get_field('blog_section_btn', OPTION_ID)['url']; ?>">
+                    <!-- <a class="blog-section__btn default-btn" href="<?= theme_get_field('blog_section_btn', OPTION_ID)['url']; ?>">
                     <?= theme_get_field('blog_section_btn', OPTION_ID)['title']; ?>
 
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M5.87524 14.1246L13.5356 6.46426M7.05376 5.875H13.2915C13.7517 5.875 14.1248 6.2481 14.1248 6.70833V12.9461" stroke="black" stroke-width="2" stroke-linecap="round" />
                         </svg>
-                    </a>
+                    </a> -->
                 </div>
 
                 <?php if (wp_doing_ajax()) : ?>

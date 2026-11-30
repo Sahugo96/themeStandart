@@ -91,7 +91,7 @@ $split_lines = static function ($value): array {
                   <?php endif; ?>
 
                   <div class="team__item-info">
-                    <h3 class="team__item-name"><?= esc_html($name); ?></h3>
+                    <div class="team__item-name"><?= esc_html($name); ?></div>
 
                     <?php if (!empty($tags)) : ?>
                       <ul class="team__item-tags">

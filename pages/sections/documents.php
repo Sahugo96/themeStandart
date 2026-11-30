@@ -66,7 +66,7 @@ if (empty($items) && trim((string) $data['title']) === '') {
                   <?php endif; ?>
 
                   <?php if (trim((string) ($item['title'] ?? '')) !== '') : ?>
-                    <h3 class="documents__item-title h5-14-15"><?= $item['title']; ?></h3>
+                    <div class="documents__item-title h5-14-15"><?= $item['title']; ?></div>
                   <?php endif; ?>
 
                   <?php if (trim((string) ($item['text'] ?? '')) !== '') : ?>

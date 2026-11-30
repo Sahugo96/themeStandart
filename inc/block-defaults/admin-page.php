@@ -24,10 +24,18 @@ function tolstenko_register_block_defaults_admin_page() {
 		'tolstenko-site-settings',
 		'tolstenko_render_block_defaults_admin_page'
 	);
+	add_submenu_page(
+		'tolstenko-site-settings',
+		__( 'Дефолты блоков контактов', 'tolstenko-theme' ),
+		__( 'Дефолты блоков контактов', 'tolstenko-theme' ),
+		'manage_options',
+		'tolstenko-site-settings-contacts',
+		'tolstenko_render_contacts_defaults_admin_page'
+	);
 }
 
 function tolstenko_block_defaults_admin_assets( $hook ) {
-	if ( $hook !== 'toplevel_page_tolstenko-site-settings' ) {
+	if ( $hook !== 'toplevel_page_tolstenko-site-settings' && $hook !== 'toplevel_page_tolstenko-site-settings-contacts' ) {
 		return;
 	}
 	wp_enqueue_media();
@@ -124,6 +132,10 @@ function tolstenko_render_block_defaults_admin_page() {
 		<?php
 		$is_first_group = true;
 		foreach ( tolstenko_block_defaults_tab_groups() as $group_id => $group ) :
+			// Пропускаем группу 'contacts' — она вынесена на отдельную страницу настроек.
+			if ( $group_id === 'contacts' ) {
+				continue;
+			}
 			?>
 		<div class="tolstenko-df-tabs-group<?php echo $is_first_group ? ' is-active' : ''; ?>" data-group="<?php echo esc_attr( $group_id ); ?>">
 			<div class="tolstenko-df-tabs-group-title"><?php echo esc_html( __( $group['title'], 'tolstenko-theme' ) ); ?></div>
@@ -141,7 +153,10 @@ function tolstenko_render_block_defaults_admin_page() {
 
 		<div class="tolstenko-df-panels-source">
 		<?php
-		foreach ( tolstenko_block_defaults_tab_groups() as $group ) {
+		foreach ( tolstenko_block_defaults_tab_groups() as $group_id => $group ) {
+			if ( $group_id === 'contacts' ) {
+				continue;
+			}
 			foreach ( array_keys( $group['tabs'] ) as $panel_key ) {
 				$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
 				if ( $panel_file ) {
@@ -157,7 +172,7 @@ function tolstenko_render_block_defaults_admin_page() {
 	</div>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
-	</form>
+	</div>
 	<?php
 	if ( function_exists( 'theme_settings_render_shared_fields_script' ) ) {
 		theme_settings_render_shared_fields_script( '.tolstenko-df-form', theme_settings_post_id_keys() );
@@ -167,3 +182,81 @@ function tolstenko_render_block_defaults_admin_page() {
 	<?php
 }
 
+function tolstenko_render_contacts_defaults_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( isset( $_POST['tolstenko_block_defaults_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tolstenko_block_defaults_nonce'] ) ), 'tolstenko_block_defaults_save' ) ) {
+		tolstenko_save_block_defaults_from_request();
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Дефолты блоков контактов сохранены.', 'tolstenko-theme' ) . '</p></div>';
+	}
+
+	$settings_lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
+	$all = tolstenko_block_defaults_schema();
+	$saved = tolstenko_block_defaults_saved( $settings_lang );
+	if ( ! is_array( $saved ) ) {
+		$saved = array();
+	}
+	foreach ( $saved as $block_key => $block_saved ) {
+		if ( ! is_array( $block_saved ) ) {
+			continue;
+		}
+		$base_block = isset( $all[ $block_key ] ) && is_array( $all[ $block_key ] ) ? $all[ $block_key ] : array();
+		$all[ $block_key ] = tolstenko_merge_block_defaults_data( $base_block, $block_saved );
+	}
+	?>
+	<div class="wrap">
+	<h1><?php esc_html_e( 'Настройки сайта: дефолты блоков контактов', 'tolstenko-theme' ); ?></h1>
+	<?php
+	if ( function_exists( 'theme_settings_render_lang_tabs' ) ) {
+		theme_settings_render_lang_tabs( admin_url( 'admin.php?page=tolstenko-site-settings-contacts' ), array( __( 'выбранные статьи, услуги, кейсы, отзывы и сотрудники', 'tolstenko-theme' ) ) );
+	}
+	?>
+	<form method="post" action="" class="tolstenko-df-form">
+	<?php wp_nonce_field( 'tolstenko_block_defaults_save', 'tolstenko_block_defaults_nonce' ); ?>
+	<?php if ( $settings_lang !== '' ) : ?>
+		<input type="hidden" name="settings_lang" value="<?php echo esc_attr( $settings_lang ); ?>">
+	<?php endif; ?>
+	<p class="description"><?php esc_html_e( 'Редактируйте дефолтные значения блоков страницы контактов. Они используются, когда у конкретной страницы/блока нет своих значений.', 'tolstenko-theme' ); ?></p>
+	<link rel="stylesheet" href="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/css/admin/block-defaults.css' ) ); ?>">
+	<?php tolstenko_post_select_print_assets(); ?>
+	<div class="tolstenko-df">
+		<?php
+		$contacts_group = array(
+			'id'   => 'contacts',
+			'title' => 'Страница контактов',
+			'tabs' => array(
+				'contacts'         => 'Контакты',
+				'contacts_maps'    => 'Карты',
+				'contacts_details' => 'Реквизиты',
+			),
+		);
+		?>
+		<div class="tolstenko-df-tabs-group is-active" data-group="contacts">
+			<div class="tolstenko-df-tabs-group-title"><?php echo esc_html( __( $contacts_group['title'], 'tolstenko-theme' ) ); ?></div>
+			<div class="tolstenko-df-tabs">
+				<?php foreach ( $contacts_group['tabs'] as $panel_key => $tab_label ) : ?>
+				<button type="button" class="tolstenko-df-tab<?php echo $panel_key === array_key_first( $contacts_group['tabs'] ) ? ' active' : ''; ?>" data-panel="<?php echo esc_attr( $panel_key ); ?>" data-group="contacts"><?php echo esc_html( __( $tab_label, 'tolstenko-theme' ) ); ?></button>
+				<?php endforeach; ?>
+			</div>
+			<div class="tolstenko-df-group-panels" data-group-panels="contacts"></div>
+		</div>
+
+		<div class="tolstenko-df-panels-source">
+		<?php
+		foreach ( $contacts_group['tabs'] as $panel_key => $tab_label ) {
+			$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
+			if ( $panel_file ) {
+				include $panel_file;
+			}
+		}
+		?>
+		</div><!-- .tolstenko-df-panels-source -->
+	</div>
+	<div class="actions">
+	</div>
+	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
+	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
+	</div>
+	<?php
+}

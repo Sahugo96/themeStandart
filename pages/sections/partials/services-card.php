@@ -61,13 +61,13 @@ if ($service_post instanceof WP_Post) {
   <?php endif; ?>
 
   <div class="services__card-body">
-    <h3 class="services__card-title">
+    <div class="services__card-title">
       <?php if ($has_content) : ?>
         <a href="<?= esc_url($link); ?>"><?= esc_html($card['title']); ?></a>
       <?php else : ?>
         <?= esc_html($card['title']); ?>
       <?php endif; ?>
-    </h3>
+    </div>
 
     <?php if ($card['text'] !== '') : ?>
       <p class="services__card-text"><?= esc_html($card['text']); ?></p>

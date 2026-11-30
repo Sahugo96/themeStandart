@@ -33,13 +33,13 @@
     }
   }
 
-  &__top-menu {
-    margin-left: vw(95px, $desktop);
+  &__lang {
+    margin-right: vw(95px, $desktop);
     @media (min-width: $desk) {
-      margin-left: vw(80px, $desktop);
+      margin-right: vw(80px, $desktop);
     }
     @media (min-width: $desk_large) {
-      margin-left: vw(80px, $desktop_large);
+      margin-right: vw(80px, $desktop_large);
     }
   }
 

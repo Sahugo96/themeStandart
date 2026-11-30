@@ -207,13 +207,22 @@
     }
   }
 
-  ol {
-    padding-left: vw(17px, $mobile);
+  ul {
+    padding-left: vw(12px, $mobile);
     @media (min-width: $desk) {
-      padding-left: vw(17px, $desktop);
+      padding-left: vw(15px, $desktop);
     }
     @media (min-width: $desk_large) {
-      padding-left: vw(17px, $desktop_large);
+      padding-left: vw(15px, $desktop_large);
+    }
+  }
+  ol {
+    padding-left: vw(27px, $mobile);
+    @media (min-width: $desk) {
+      padding-left: vw(32px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-left: vw(32px, $desktop_large);
     }
   }
   ol li {

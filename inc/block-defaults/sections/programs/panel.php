@@ -42,7 +42,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<button type="button" class="button move-btn" data-move-down title="Вниз">↓</button>
 							<button type="button" class="button" data-remove-item><?php esc_html_e( 'Удалить', 'tolstenko-theme' ); ?></button>
 						</div>
-						<div class="row"><textarea name="tolstenko_block_defaults[programs][rows][<?php echo (int) $idx; ?>][values]" rows="4" placeholder="Значения по колонкам (по одному в строке)"><?php echo esc_textarea( $it['values'] ?? '' ); ?></textarea></div>
+						<div class="muted"><?php esc_html_e( 'Значения по колонкам (по одному в строке)', 'tolstenko-theme' ); ?></div>
+						<div data-repeater-list="programs-values-list" data-name-prefix="tolstenko_block_defaults[programs][rows][<?php echo (int) $idx; ?>][values]">
+							<?php foreach ( (array) ( $it['values'] ?? array() ) as $v_idx => $value ) : ?>
+								<?php
+								$value = is_array( $value ) ? $value : array();
+								$value_text = $value['text'] ?? ( is_string( $value ) ? $value : '' );
+								?>
+								<div class="repeater-item" data-repeater-item>
+									<div class="cols">
+										<input type="text" name="tolstenko_block_defaults[programs][rows][<?php echo (int) $idx; ?>][values][<?php echo (int) $v_idx; ?>][text]" value="<?php echo esc_attr( $value_text ); ?>" placeholder="Значение">
+										<button type="button" class="button move-btn" data-move-up title="Вверх">↑</button>
+										<button type="button" class="button move-btn" data-move-down title="Вниз">↓</button>
+										<button type="button" class="button" data-remove-item><?php esc_html_e( 'Удалить', 'tolstenko-theme' ); ?></button>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+						<div class="actions"><button type="button" class="button" data-add-item="programs-values-list"><?php esc_html_e( 'Добавить значение', 'tolstenko-theme' ); ?></button></div>
 					</div>
 				<?php endforeach; ?>
 			</div>

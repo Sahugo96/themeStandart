@@ -74,7 +74,7 @@ $btn_url  = trim((string) ($data['btn_url'] ?? ''));
             ?>
               <article class="banks__card br-20 fade-in-element splide__slide">
                 <?php if (trim((string) ($item['title'] ?? '')) !== '') : ?>
-                  <h3 class="banks__card-title h4-16-20"><?= $item['title']; ?></h3>
+                  <div class="banks__card-title h4-16-20"><?= $item['title']; ?></div>
                 <?php endif; ?>
 
                 <?php if ($logo['url'] !== '') : ?>

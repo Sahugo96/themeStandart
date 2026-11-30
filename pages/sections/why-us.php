@@ -45,7 +45,7 @@ if (empty($items)) {
                 <li class="why-us__item br-15">
                     <div class="why-us__item-head">
                         <?= $icon; ?>
-                        <h3 class="why-us__item-title h4"><?= $item['title'] ?? ''; ?></h3>
+                        <div class="why-us__item-title h4"><?= $item['title'] ?? ''; ?></div>
                     </div>
                     <p class="why-us__item-text reg-par-14-20"><?= $item['text'] ?? ''; ?></p>
                 </li>
