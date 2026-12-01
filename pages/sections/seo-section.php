@@ -2,21 +2,6 @@
 
 defined('ABSPATH') || exit;
 
-/**
- * Секция «SEO-наполнение» (seo-section).
- *
- * Дефолты — из админки: tolstenko_get_block_defaults('seo_section')
- * (таб «Дефолты блоков → SEO-наполнение»). Атрибуты блока имеют приоритет.
- *
- * Содержимое — строки разных видов (текст, фото + текст, две колонки, галерея).
- * Как в tolstenko.marketing: всё содержимое в карточке, свёрнутой по высоте с затемнением
- * снизу; кнопка из поля «Кнопка раскрытия» (more_text) — по центру под карточкой,
- * по клику секция раскрывается целиком, кнопка скрывается (modules/seoSection.js).
- * На шаблоне «Текстовая страница» секция сразу раскрыта и без кнопки.
- * Фото галереи открываются в Fancybox.
- *
- * Перенесено из tolstenko.marketing («SEO продвижение»).
- */
 
 $defaults = function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('seo_section') : [];
 
@@ -57,7 +42,7 @@ $render_row = static function (array $row) use ($gallery_group): void {
             echo '</ul>';
         }
         if ($row['title'] !== '') {
-            echo '<h3 class="seo-section__row-title">' . esc_html($row['title']) . '</h3>';
+            echo '<div class="seo-section__row-title">' . esc_html($row['title']) . '</div>';
         }
     };
     $text = static function (string $html): void {

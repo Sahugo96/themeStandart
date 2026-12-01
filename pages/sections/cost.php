@@ -74,7 +74,7 @@ $links = is_array($data['links'] ?? null) ? $data['links'] : [];
 
     <div class="cost__card  br-30">
       <div class="cost__content">
-        <div class="cost__card-title h2-18-20"><?= $data['card_title']; ?></div>
+        <h3 class="cost__card-title h2-18-20"><?= $data['card_title']; ?></h3>
         <p class="cost__card-text lead-16-25"><?= $data['card_text']; ?></p>
 
         <div class="cost__actions">

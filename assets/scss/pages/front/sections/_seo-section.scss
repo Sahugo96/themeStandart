@@ -1,10 +1,3 @@
-// Секция «SEO-наполнение» (pages/sections/seo-section.php).
-// Шапка — общие section-subtitle / section-title по центру. Карточка (br-30) со строками
-// свёрнута по высоте с затемнением снизу; кнопка-раскрывашка по центру под карточкой
-// (как в tolstenko.marketing): .is-expanded снимает обрезку и прячет кнопку,
-// .is-short — содержимое помещается, обрезки и кнопки нет (modules/seoSection.js).
-
-// Размер: мобильный макет / десктоп (то же значение и на $desk_large).
 @mixin seo-fluid($prop, $m, $d) {
   #{$prop}: vw($m, $mobile);
   @media (min-width: $desk) {
@@ -21,13 +14,12 @@
     background-color: var(--dark-bg-plank-color);
   }
 
-  // ----- Свёрнутое тело -----
   &__body {
     position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    @include seo-fluid(max-height, 480px, 560px);
+    @include seo-fluid(max-height, 480px, 480px);
 
     &::after {
       content: '';
@@ -52,18 +44,15 @@
     }
   }
 
-  // Строки разделены линией.
   &__body > &__row + &__row {
     border-top: 1px solid var(--dark-bg-stoke-color);
     @include seo-fluid(margin-top, 10px, 20px);
   }
 
-  // ----- Строки -----
   &__row {
     @include seo-fluid(padding, 10px, 20px);
   }
 
-  // Фото + текст / Текст + фото: текст слева, фото справа (reverse — наоборот).
   &__row--media {
     display: flex;
     flex-direction: column;
@@ -100,7 +89,6 @@
     @include seo-fluid(padding, 10px, 20px);
   }
 
-  // На мобильных фото над текстом, на десктопе — по высоте строки.
   &__media {
     position: relative;
     order: -1;
@@ -161,7 +149,6 @@
     @include seo-fluid(margin-bottom, 12px, 20px);
   }
 
-  // Текст: серый, заголовки светлые, ссылки и маркеры — золотые.
   .redactor {
     color: var(--additional-gray-color);
     @include seo-fluid(font-size, 14px, 14px);

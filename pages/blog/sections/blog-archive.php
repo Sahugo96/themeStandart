@@ -111,7 +111,7 @@ global $wp_query;
                     </div>
                   <?php endif; ?>
 
-                  <h4 class="blog-card__title"><?= get_the_title(); ?></h4>
+                  <div class="blog-card__title"><?= get_the_title(); ?></div>
 
                   <div class="blog-card__text line-13-15"><?= esc_html(theme_get_blog_card_text($post_id)); ?></div>
 
