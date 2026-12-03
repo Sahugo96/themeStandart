@@ -13,11 +13,33 @@ $taxonomy = isset($args['taxonomy']) ? $args['taxonomy'] : 'service_cat';
 $selected_category = isset($args['selected_category'])
   ? $args['selected_category']
   : (isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '');
-?>
 
+// Проверяем ИМЕННО то, что выводит the_content() для поста карточки.
+$has_content = false;
+$service_post = get_post($post_id);
+if ($service_post instanceof WP_Post) {
+    global $post;
+    $__saved_post = $post;
+    $post = $service_post;
+    setup_postdata($post);
+
+    ob_start();
+    the_content();
+    $__rendered = ob_get_clean();
+
+    wp_reset_postdata();
+    $post = $__saved_post;
+
+    $has_content = trim($__rendered) !== '';
+}
+?>
 <article class="service-section__item service-card fade-in-element splide__slide">
   <?php if (has_post_thumbnail()) : ?>
-    <a class="service-card__image" href="<?= get_permalink(); ?>">
+    <?php if ($has_content) : ?>
+      <a class="service-card__image" href="<?= get_permalink(); ?>">
+    <?php else : ?>
+      <div class="service-card__image">
+    <?php endif; ?>
       <?= get_the_post_thumbnail($post_id); ?>
 
       <?php
@@ -52,8 +74,8 @@ $selected_category = isset($args['selected_category'])
           <span class="service-card__tag caption-8-10">
             <?= esc_html($tag->name); ?>
           </span>
-      <?php endforeach;
-      endif; ?>
+        <?php endforeach;
+        endif; ?>
 
       <span class="service-card__hit caption-8-10">
         хит
@@ -62,11 +84,19 @@ $selected_category = isset($args['selected_category'])
           <span><?= theme_get_field('single_service_action', $post_id); ?>%</span>
         <?php endif; ?>
       </span>
-    </a>
+    <?php if ($has_content) : ?>
+      </a>
+    <?php else : ?>
+      </div>
+    <?php endif; ?>
   <?php endif; ?>
 
   <div class="service-card__wrapper">
-    <a class="service-card__title paragraph-15-15" href="<?= get_permalink(); ?>"><?= get_the_title(); ?></a>
+    <?php if ($has_content) : ?>
+      <a class="service-card__title paragraph-15-15" href="<?= get_permalink(); ?>"><?= get_the_title(); ?></a>
+    <?php else : ?>
+      <span class="service-card__title paragraph-15-15"><?= get_the_title(); ?></span>
+    <?php endif; ?>
 
     <div class="service-card__text line-13-15"><?= theme_get_field('single_service_description', $post_id); ?></div>
 
@@ -79,10 +109,11 @@ $selected_category = isset($args['selected_category'])
   </div>
 
   <div class="service-card__btns">
-    <a class="service-card__btn default-btn" href="<?= get_permalink(); ?>">
-      Подробнее
-    </a>
-
+    <?php if ($has_content) : ?>
+      <a class="service-card__btn default-btn" href="<?= get_permalink(); ?>">
+        Подробнее
+      </a>
+    <?php endif; ?>
     <a class="service-card__btn default-btn" href="#modal">
       Консультация
     </a>

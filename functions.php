@@ -32,6 +32,8 @@ require_once __DIR__ . '/inc/blog-plugins-display.php';
 
 
 require_once get_template_directory() . '/inc/admin-menu/cpt.php';
+// Категории услуг (service_cat): дефолты блоков на уровне термина (edit_form_fields / edited hooks).
+require_once get_template_directory() . '/inc/taxonomy-service-cat-fields.php';
 require_once get_template_directory() . '/inc/settings-i18n.php';
 // Язык для архивов, AJAX/REST и правил URL (Polylang)
 require_once get_template_directory() . '/inc/lang-helpers.php';
