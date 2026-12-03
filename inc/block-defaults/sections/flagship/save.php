@@ -22,13 +22,27 @@ if ( isset( $raw['flagship']['cards'] ) && is_array( $raw['flagship']['cards'] )
 			continue;
 		}
 
+		$facts = array();
+		if ( isset( $it['facts'] ) && is_array( $it['facts'] ) ) {
+			foreach ( $it['facts'] as $fact ) {
+				if ( ! is_array( $fact ) ) {
+					continue;
+				}
+				$facts[] = array(
+					'icon'  => isset( $fact['icon'] ) ? (int) $fact['icon'] : 0,
+					'param' => sanitize_text_field( $fact['param'] ?? '' ),
+					'value' => sanitize_text_field( $fact['value'] ?? '' ),
+				);
+			}
+		}
+
 		$out['flagship']['cards'][] = array(
 			'country'  => sanitize_text_field( $it['country'] ?? '' ),
 			'flag'     => $flag,
 			'price'    => tolstenko_kses_html( $it['price'] ?? '' ),
 			'title'    => $card_title,
 			'text'     => tolstenko_kses_html( $it['text'] ?? '' ),
-			'facts'    => sanitize_textarea_field( $it['facts'] ?? '' ),
+			'facts'    => $facts,
 			'btn_text' => tolstenko_kses_html( $it['btn_text'] ?? '' ),
 			'btn_url'  => esc_url_raw( $it['btn_url'] ?? '' ),
 		);

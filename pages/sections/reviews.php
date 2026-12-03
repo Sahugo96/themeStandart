@@ -200,9 +200,23 @@ $star_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.
               }
               ?>
             </div>
-          </div>
 
+          </div>
+          
+          
           <div class="splide__bottom">
+            <div class="splide__arrows splide__arrows--ltr">
+              <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+              <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
             <ul class="splide__pagination"></ul>
           </div>
         </div>
@@ -286,16 +300,29 @@ $star_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.
                   <?php elseif (!empty($logo['url'])) : ?>
                     <div class="reviews__list-logo">
                       <img src="<?= esc_url($logo['url']); ?>" alt="<?= esc_attr($logo['alt']); ?>">
-                    </div>
-                  <?php endif; ?>
-                </div>
-              <?php
-              }
-              ?>
-            </div>
+</div>
+                   <?php endif; ?>
+                 </div>
+               <?php
+               }
+               ?>
+             </div>
+           </div>
+
+          <div class="splide__arrows splide__arrows--ltr">
+            <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
 
-          <div class="splide__bottom">
+           <div class="splide__bottom">
             <ul class="splide__pagination"></ul>
           </div>
         </div>
@@ -313,14 +340,7 @@ $star_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.
                 $redactor = (string) $review_field((int) $review->ID, 'review_redactor');
                 $icon = $review_image((int) $review->ID, 'review_platform_icon');
                 $platform_name = (string) $review_field((int) $review->ID, 'review_platform_name');
-                $publish_date = '';
-                if ( $pub_time = get_post_time('U', false, $review->ID) ) {
-                    $day = date('j', $pub_time);
-                    $month = date('M', $pub_time);
-                    $year = date('Y', $pub_time);
-                    $months = array('Jan'=>'янв','Feb'=>'фев','Mar'=>'мар','Apr'=>'апр','May'=>'май','Jun'=>'июн','Jul'=>'июл','Aug'=>'авг','Sep'=>'сен','Oct'=>'окт','Nov'=>'ноя','Dec'=>'дек');
-                    $publish_date = sprintf( '%s %s. %s', $day, empty($months[$month]) ? $month : $months[$month], $year );
-                }
+                $publish_date = tolstenko_format_date_label((int) get_post_time('U', true, $review->ID), true);
 
                 $photo = $review_image((int) $review->ID, 'review_photo');
               ?>
@@ -358,14 +378,27 @@ $star_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.
                     <?php endif; ?>
                     <div class="reviews__list-btn-date"><?= $publish_date; ?></div>
                   </div>
-                </div>
-              <?php
-              }
-              ?>
-            </div>
+</div>
+               <?php
+               }
+               ?>
+             </div>
+           </div>
+
+          <div class="splide__arrows splide__arrows--ltr">
+            <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
 
-          <div class="splide__bottom">
+           <div class="splide__bottom">
             <ul class="splide__pagination"></ul>
           </div>
         </div>

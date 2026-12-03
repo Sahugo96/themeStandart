@@ -16,7 +16,7 @@ Object.keys(reviewsSliders).forEach((selector) => {
     el.splide = new Splide(el, Object.assign({
       perMove: 1,
       gap: "20px",
-      arrows: false,
+      arrows: true,
       pagination: true,
       updateOnMove: true,
       breakpoints: {
@@ -25,6 +25,7 @@ Object.keys(reviewsSliders).forEach((selector) => {
           perPage: 1,
           perMove: 1,
           gap: "16px",
+          arrows: false,
         },
       },
     }, reviewsSliders[selector])).mount();

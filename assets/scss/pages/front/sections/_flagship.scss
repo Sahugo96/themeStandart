@@ -1,12 +1,8 @@
 .flagship {
   // Цвета — из палитры темы.
-  --fl-card: var(--light-bg-color);
-  --fl-soft: var(--white-opa-50-color);
-  --fl-gold: var(--accent-color);
   --fl-dark: var(--main-text-color);
   --fl-text: var(--gray-30-color);
   --fl-muted: var(--additional-gray-color);
-  --fl-line: var(--light-bg-color);
   --fl-round: var(--additional-gray-30-color);
   // Таблица «Другие программы» (стили перенесены из секции europe).
   --fl-table: var(--dark-bg-plank-color);
@@ -34,7 +30,7 @@
     display: flex;
     flex-direction: column;
     padding: vw(20px, $mobile);
-    background-color: var(--fl-card);
+    background-color: var(--light-bg-color);
     @media (min-width: $desk) {
       padding: vw(20px, $desktop);
     }
@@ -78,16 +74,7 @@
   }
 
   &__price {
-    font-weight: 700;
-    font-size: vw(13px, $mobile);
-    line-height: 1.2;
-    color: var(--fl-dark);
-    @media (min-width: $desk) {
-      font-size: vw(14px, $desktop);
-    }
-    @media (min-width: $desk_large) {
-      font-size: vw(14px, $desktop_large);
-    }
+    color: var(--main-text-color);
     small {
       margin-right: vw(6px, $mobile);
       font-size: inherit;
@@ -102,17 +89,12 @@
 
   &__card-title {
     margin-top: vw(22px, $mobile);
-    font-weight: 800;
-    font-size: vw(15px, $mobile);
-    line-height: 1.2;
-    color: var(--fl-dark);
+    color: var(--main-text-color);
     @media (min-width: $desk) {
       margin-top: vw(24px, $desktop);
-      font-size: vw(16px, $desktop);
     }
     @media (min-width: $desk_large) {
       margin-top: vw(24px, $desktop_large);
-      font-size: vw(16px, $desktop_large);
     }
   }
 
@@ -121,7 +103,7 @@
     margin-top: vw(16px, $mobile);
     font-size: vw(13px, $mobile);
     line-height: 1.45;
-    color: var(--fl-text);
+    color: var(--main-text-color);
     @media (min-width: $desk) {
       margin-top: vw(20px, $desktop);
       font-size: vw(14px, $desktop);
@@ -136,7 +118,7 @@
     margin-top: vw(20px, $mobile);
     padding: 0 vw(20px, $mobile);
     border-radius: vw(16px, $mobile);
-    background-color: var(--fl-soft);
+    background-color: var(--white-opa-50-color);
     @media (min-width: $desk) {
       margin-top: vw(20px, $desktop);
       padding: 0 vw(20px, $desktop);
@@ -164,60 +146,48 @@
       padding: vw(18px, $desktop_large) 0;
     }
     & + & {
-      border-top: 1px solid var(--fl-line);
-    }
-  }
-
-  &__fact-label {
-    display: flex;
-    flex: none;
-    align-items: center;
-    grid-gap: vw(10px, $mobile);
-    font-size: vw(10px, $mobile);
-    line-height: 1.2;
-    text-transform: uppercase;
-    color: var(--fl-muted);
-    @media (min-width: $desk) {
-      grid-gap: vw(10px, $desktop);
-      font-size: vw(10px, $desktop);
-    }
-    @media (min-width: $desk_large) {
-      grid-gap: vw(10px, $desktop_large);
-      font-size: vw(10px, $desktop_large);
+      border-top: 1px solid var(--additional-gray-30-color);
     }
   }
 
   &__fact-icon {
-    max-width: vw(16px, $mobile);
-    min-width: vw(16px, $mobile);
+    opacity: .6;
+    max-width: vw(15px, $mobile);
+    min-width: vw(15px, $mobile);
     height: auto;
     aspect-ratio: 1/1;
     fill: none;
-    stroke: var(--fl-muted);
+    stroke: var(--main-text-color);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
     @media (min-width: $desk) {
-      max-width: vw(16px, $desktop);
-      min-width: vw(16px, $desktop);
+      max-width: vw(15px, $desktop);
+      min-width: vw(15px, $desktop);
     }
     @media (min-width: $desk_large) {
-      max-width: vw(16px, $desktop_large);
-      min-width: vw(16px, $desktop_large);
+      max-width: vw(15px, $desktop_large);
+      min-width: vw(15px, $desktop_large);
+    }
+  }
+
+  &__fact-label {
+    opacity: .7;
+    margin-left: vw(10px, $mobile);
+    margin-right: auto;
+    text-transform: uppercase;
+    color: var(--main-text-color);
+    @media (min-width: $desk) {
+      margin-left: vw(10px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      margin-left: vw(10px, $desktop_large);
     }
   }
 
   &__fact-value {
     text-align: right;
-    font-size: vw(12px, $mobile);
-    line-height: 1.2;
-    color: var(--fl-dark);
-    @media (min-width: $desk) {
-      font-size: vw(12px, $desktop);
-    }
-    @media (min-width: $desk_large) {
-      font-size: vw(12px, $desktop_large);
-    }
+    color: var(--main-text-color);
   }
 
   &__actions {
@@ -249,7 +219,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--white-color);
-    background-color: var(--fl-gold);
+    background-color: var(--accent-color);
     transition: all 0.3s linear;
     @media (min-width: $desk) {
       grid-gap: vw(12px, $desktop);
@@ -325,7 +295,7 @@
     }
     @media (any-hover: hover) {
       &:hover {
-        border-color: var(--fl-gold);
+        border-color: var(--accent-color);
       }
     }
   }
@@ -338,7 +308,7 @@
     }
     @media (any-hover: hover) {
       &:hover {
-        color: var(--fl-gold);
+        color: var(--accent-color);
       }
     }
   }
@@ -373,7 +343,7 @@
   }
 
   &__table-title span {
-    color: var(--fl-gold);
+    color: var(--accent-color);
   }
 
   // На мобильных таблица скроллится внутри своего блока
@@ -467,11 +437,11 @@
     vertical-align: top;
     color: var(--fl-table-text);
     @media (min-width: $desk) {
-      padding: vw(20px, $desktop) vw(30px, $desktop);
+      padding: vw(20px, $desktop) vw(28px, $desktop);
       font-size: vw(14px, $desktop);
     }
     @media (min-width: $desk_large) {
-      padding: vw(20px, $desktop_large) vw(30px, $desktop_large);
+      padding: vw(20px, $desktop_large) vw(28px, $desktop_large);
       font-size: vw(14px, $desktop_large);
     }
     &--strong {
@@ -486,11 +456,16 @@
       position: relative;
       padding-left: vw(48px, $mobile);
       @media (min-width: $desk) {
-        padding-left: vw(78px, $desktop);
+        padding-left: vw(65px, $desktop);
       }
       @media (min-width: $desk_large) {
-        padding-left: vw(78px, $desktop_large);
+        padding-left: vw(65px, $desktop_large);
       }
+    }
+    &--action {
+      padding-top: 0;
+      padding-left: 0;
+      padding-bottom: 0;
     }
   }
 
@@ -570,7 +545,7 @@
         position: absolute;
         left: 0;
         top: 0;
-        color: var(--fl-gold);
+        color: var(--accent-color);
       }
     }
   }
@@ -588,17 +563,17 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--fl-gold);
+    color: var(--accent-color);
     transition: all 0.3s linear;
     @media (min-width: $desk) {
       grid-gap: vw(8px, $desktop);
       padding: vw(14px, $desktop) vw(20px, $desktop);
-      font-size: vw(11px, $desktop);
+      font-size: vw(10px, $desktop);
     }
     @media (min-width: $desk_large) {
       grid-gap: vw(8px, $desktop_large);
       padding: vw(14px, $desktop_large) vw(20px, $desktop_large);
-      font-size: vw(11px, $desktop_large);
+      font-size: vw(10px, $desktop_large);
     }
   }
 

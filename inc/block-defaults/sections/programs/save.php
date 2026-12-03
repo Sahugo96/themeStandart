@@ -38,9 +38,20 @@ if ( isset( $raw['programs']['rows'] ) && is_array( $raw['programs']['rows'] ) )
 		}
 
 		$criterion = tolstenko_kses_html( $it['criterion'] ?? '' );
-		$values    = trim( (string) ( $it['values'] ?? '' ) );
+		$values = array();
+		if ( isset( $it['values'] ) && is_array( $it['values'] ) ) {
+			foreach ( $it['values'] as $v ) {
+				if ( ! is_array( $v ) ) {
+					continue;
+				}
+				$v_text = tolstenko_kses_html( $v['text'] ?? '' );
+				if ( '' !== $v_text ) {
+					$values[] = array( 'text' => $v_text );
+				}
+			}
+		}
 
-		if ( $criterion === '' && $values === '' ) {
+		if ( $criterion === '' && empty( $values ) ) {
 			continue;
 		}
 

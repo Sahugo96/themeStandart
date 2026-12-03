@@ -656,9 +656,12 @@
   }
 
   // Карточки уходят за край контейнера, как в «Кейсах».
-  &__splide .splide__track {
-    @media (min-width: $desk) {
-      overflow: visible;
+  &__splide {
+    position: relative;
+    .splide__track {
+      @media (min-width: $desk) {
+        overflow: visible;
+      }
     }
   }
 
@@ -717,6 +720,61 @@
   &.section .splide .splide__pagination__page,
   &.section .splide .splide__pagination__page.is-active {
     background-color: var(--accent-color);
+  }
+
+  // ----- Стрелки: белые кружки на краях контейнера, по центру карточек -----
+  .splide__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: vw(48px, $desktop);
+    height: vw(48px, $desktop);
+    padding: 0;
+    border: 1px solid var(--additional-gray-20-color);
+    border-radius: 50%;
+    background-color: var(--white-color);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    transition: all 0.3s linear;
+    @media (min-width: $desk_large) {
+      width: vw(48px, $desktop_large);
+      height: vw(48px, $desktop_large);
+    }
+    svg {
+      width: vw(20px, $desktop);
+      height: auto;
+      aspect-ratio: 1/1;
+      stroke: var(--accent-color);
+      @media (min-width: $desk_large) {
+        width: vw(20px, $desktop_large);
+      }
+    }
+    &--prev {
+      left: 0;
+      transform: translate(-50%, -50%);
+    }
+    &--next {
+      right: 0;
+      transform: translate(50%, -50%);
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+    &:disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (any-hover: hover) {
+      &:hover {
+        background-color: var(--accent-color);
+        svg {
+          stroke: var(--white-color);
+        }
+      }
+    }
   }
 }
 

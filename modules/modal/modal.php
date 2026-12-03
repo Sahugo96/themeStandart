@@ -24,12 +24,13 @@ $thanks_btn = trim((string) ($cd['modal_btn'] ?? '')) ?: 'На главную';
     <div class="modal__wrapper">
       <span class="modal__badge section-subtitle">Заявка</span>
 
-      <h2 class="modal__title" id="modal-title"><?= $title; ?></h2>
+      <div class="modal__title" id="modal-title"><?= $title; ?></div>
 
       <p class="modal__subtitle reg-par-14-20"><?= $text; ?></p>
 
       <div class="modal__form form form--dark">
-        <?php echo do_shortcode('[contact-form-7 id="a5143be" title="Модалка"]'); ?>
+        <?php // На английском — форма «Модалка (en)», если создана (theme_cf7_shortcode, inc/cf7/custom-elements.php). ?>
+        <?php echo do_shortcode(theme_cf7_shortcode('a5143be', 'Модалка')); ?>
       </div>
     </div>
 
@@ -38,7 +39,7 @@ $thanks_btn = trim((string) ($cd['modal_btn'] ?? '')) ?: 'На главную';
         <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
       </span>
 
-      <h2 class="modal__title"><?= $thanks; ?></h2>
+      <div class="modal__title"><?= $thanks; ?></div>
 
       <p class="modal__subtitle reg-par-14-20"><?= $thanks_text; ?></p>
 

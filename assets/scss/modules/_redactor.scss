@@ -22,6 +22,10 @@
       letter-spacing: -1%;
       margin: vw(24px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      font-size: vw(40px, $desktop_large);
+      margin: vw(24px, $desktop_large) 0;
+    }
   }
   h2 {
     font-family: $Montserrat;
@@ -38,6 +42,10 @@
       text-transform: uppercase;
       margin: vw(18px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      font-size: vw(32px, $desktop_large);
+      margin: vw(18px, $desktop_large) 0;
+    }
   }
   h3 {
     font-family: $Montserrat;
@@ -51,6 +59,10 @@
       font-size: vw(30px, $desktop);
       text-transform: uppercase;
       margin: vw(18px, $desktop) 0;
+    }
+    @media (min-width: $desk_large) {
+      font-size: vw(30px, $desktop_large);
+      margin: vw(18px, $desktop_large) 0;
     }
   }
   h4 {
@@ -66,6 +78,10 @@
       text-transform: uppercase;
       margin: vw(18px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      font-size: vw(24px, $desktop_large);
+      margin: vw(18px, $desktop_large) 0;
+    }
   }
   h5 {
     font-family: $Montserrat;
@@ -80,6 +96,10 @@
       text-transform: uppercase;
       margin: vw(18px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      font-size: vw(20px, $desktop_large);
+      margin: vw(18px, $desktop_large) 0;
+    }
   }
 
   figure {
@@ -93,6 +113,10 @@
       grid-gap: vw(20px, $desktop);
       margin: vw(15px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      grid-gap: vw(20px, $desktop_large);
+      margin: vw(15px, $desktop_large) 0;
+    }
     img {
       width: 100%;
       height: auto;
@@ -101,6 +125,9 @@
       transition: all .3s linear;
       @media (min-width: $desk) {
         border-radius: vw(20px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        border-radius: vw(20px, $desktop_large);
       }
       @media (any-hover: hover) {
         &:hover {
@@ -117,6 +144,9 @@
         aspect-ratio: 345/264;
         object-fit: cover;
       }
+      @media (min-width: $desk_large) {
+        width: calc((100% - vw(15px, $desktop_large)) / 2);
+      }
     }
   }
 
@@ -131,6 +161,10 @@
       grid-gap: vw(12px, $desktop);
       margin: vw(12px, $desktop) 0;
     }
+    @media (min-width: $desk_large) {
+      grid-gap: vw(12px, $desktop_large);
+      margin: vw(12px, $desktop_large) 0;
+    }
   }
   ul li,
   ol li {
@@ -141,6 +175,12 @@
     transition: all 0.3s linear;
     @media (min-width: $desk) {
       grid-gap: vw(12px, $desktop);
+    }
+    @media (min-width: $desk) {
+      grid-gap: vw(12px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      grid-gap: vw(12px, $desktop_large);
     }
   }
   ul li::before {
@@ -159,17 +199,42 @@
       height: vw(6px, $desktop);
       margin-top: vw(10px, $desktop);
     }
+    @media (min-width: $desk_large) {
+      max-width: vw(6px, $desktop_large);
+      min-width: vw(6px, $desktop_large);
+      height: vw(6px, $desktop_large);
+      margin-top: vw(10px, $desktop_large);
+    }
   }
 
-  ol {
-    padding-left: vw(26px, $mobile);
+  ul {
+    padding-left: vw(12px, $mobile);
     @media (min-width: $desk) {
-      padding-left: vw(26px, $desktop);
+      padding-left: vw(15px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-left: vw(15px, $desktop_large);
+    }
+  }
+  ol {
+    padding-left: vw(27px, $mobile);
+    @media (min-width: $desk) {
+      padding-left: vw(32px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-left: vw(32px, $desktop_large);
     }
   }
   ol li {
     display: list-item;
     list-style-type: decimal;
+    padding-left: vw(9px, $mobile);
+    @media (min-width: $desk) {
+      padding-left: vw(9px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-left: vw(9px, $desktop_large);
+    }
   }
 
   a {
@@ -193,25 +258,79 @@
     @media (min-width: $desk) {
       margin-top: vw(10px, $desktop);
     }
+    @media (min-width: $desk_large) {
+      margin-top: vw(10px, $desktop_large);
+    }
+  }
+
+  .compare-table {
+    padding-top: vw(12px, $mobile);
+    padding-bottom: vw(16px, $mobile);
+    @media (min-width: $desk) {
+      padding-top: vw(14px, $desktop);
+      padding-bottom: vw(18px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-top: vw(14px, $desktop_large);
+      padding-bottom: vw(18px, $desktop_large);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      border: 1px solid var(--additional-gray-20-color);
+      padding: vw(8px, $mobile) vw(12px, $mobile);
+      text-align: left;
+      font-size: vw(13px, $mobile);
+      line-height: 1.4;
+      color: var(--white-color);
+      @media (min-width: $desk) {
+        font-size: vw(13px, $desktop);
+        padding: vw(8px, $desktop) vw(12px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        font-size: vw(13px, $desktop_large);
+        padding: vw(8px, $desktop_large) vw(12px, $desktop_large);
+      }
+    }
+    th {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: vw(11px, $mobile);
+      background-color: var(--additional-gray-10-color);
+      @media (min-width: $desk) {
+        font-size: vw(11px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        font-size: vw(11px, $desktop_large);
+      }
+    }
+    tr:nth-child(even) td {
+      background-color: var(--additional-gray-5-color);
+    }
   }
 }
 /* ---------- Абзацы в текстах секций ---------- */
-.guide__text p,
 .process__item-inner p,
 .documents__item-text p,
 .consult__text-inner p {
   margin: 0;
 }
 
-.guide__text p + p,
 .process__item-inner p + p,
 .documents__item-text p + p,
 .consult__text-inner p + p {
   margin-top: vw(8px, $mobile);
+  @media (min-width: $desk) {
+    margin-top: vw(10px, $desktop);
+  }
+  @media (min-width: $desk_large) {
+    margin-top: vw(10px, $desktop_large);
+  }
 }
 
-.guide__text em,
-.guide__text i,
 .process__item-inner em,
 .process__item-inner i,
 .documents__item-text em,
