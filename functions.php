@@ -32,8 +32,6 @@ require_once __DIR__ . '/inc/blog-plugins-display.php';
 
 
 require_once get_template_directory() . '/inc/admin-menu/cpt.php';
-// Категории услуг (service_cat): дефолты блоков на уровне термина (edit_form_fields / edited hooks).
-require_once get_template_directory() . '/inc/taxonomy-service-cat-fields.php';
 require_once get_template_directory() . '/inc/settings-i18n.php';
 // Язык для архивов, AJAX/REST и правил URL (Polylang)
 require_once get_template_directory() . '/inc/lang-helpers.php';
@@ -49,6 +47,8 @@ require_once get_template_directory() . '/inc/review-metabox.php';
 require_once get_template_directory() . '/inc/blog-metabox.php';
 require_once get_template_directory() . '/inc/service-metabox.php';
 require_once get_template_directory() . '/inc/primary-term-metabox.php';
+// Рубрики услуг: поля блоков страницы-хаба (табы в редакторе терма + терм-мета)
+require_once get_template_directory() . '/inc/service-category-blocks-fields.php';
 require_once get_template_directory() . '/inc/blog/allowed-blocks.php';
 // Статьи: хелперы, авторы, группы мета-полей, блоки тела, комментарии с модерацией
 require_once get_template_directory() . '/inc/blog/helpers.php';

@@ -17,7 +17,7 @@ foreach (['badge', 'title', 'more_text'] as $key) {
 $rows = isset($attributes['rows']) && is_array($attributes['rows']) ? $attributes['rows'] : [];
 $seo_section_data['rows'] = theme_seo_section_normalize_rows($rows) ? $rows : [];
 
-set_query_var('seo_section_data', $seo_section_data);
+set_query_var('seo_section_data', theme_sc_merge_term_data('seo-section', $seo_section_data));
 
 get_template_part('pages/sections/seo-section');
 

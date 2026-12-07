@@ -7,5 +7,5 @@ $reviews_data = theme_get_reviews_section_data([
     'postIds' => isset($attributes['postIds']) ? $attributes['postIds'] : [],
 ]);
 
-set_query_var('reviews_data', $reviews_data);
+set_query_var('reviews_data', theme_sc_merge_term_data('reviews-section', $reviews_data));
 get_template_part('pages/sections/reviews');

@@ -138,7 +138,7 @@ $image_id = (int) (
         : ($data['image'] ?? 0)
 );
 
-set_query_var('main_hero_data', array(
+set_query_var('main_hero_data', theme_sc_merge_term_data('main-hero', array(
     'badge'          => $badge,
     'title'          => $title,
     'title_tag'      => in_array($title_tag, array('h1','h2','h3','h4','h5','h6'), true) ? $title_tag : 'h1',
@@ -152,6 +152,6 @@ set_query_var('main_hero_data', array(
     'person_name'    => $person_name,
     'person_position'=> $person_position,
     'image_id'       => $image_id,
-));
+)));
 
 get_template_part('pages/sections/main-hero');

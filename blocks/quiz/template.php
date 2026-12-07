@@ -18,6 +18,6 @@ foreach (['stats', 'steps'] as $key) {
     $quiz_data[$key] = isset($attributes[$key]) && is_array($attributes[$key]) ? $attributes[$key] : [];
 }
 
-set_query_var('quiz_data', $quiz_data);
+set_query_var('quiz_data', theme_sc_merge_term_data('quiz', $quiz_data));
 
 get_template_part('pages/sections/quiz');

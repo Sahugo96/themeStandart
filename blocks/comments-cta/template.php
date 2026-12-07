@@ -13,7 +13,7 @@ foreach (['title', 'text', 'btn_text', 'btn_url'] as $key) {
     $comments_cta_data[$key] = isset($attributes[$key]) ? (string) $attributes[$key] : '';
 }
 
-set_query_var('comments_cta_data', $comments_cta_data);
+set_query_var('comments_cta_data', theme_sc_merge_term_data('comments-cta', $comments_cta_data));
 
 get_template_part('pages/sections/comments-cta');
 
