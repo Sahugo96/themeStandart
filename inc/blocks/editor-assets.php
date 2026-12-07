@@ -129,6 +129,7 @@ function theme_enqueue_block_editor_assets_localized(): void
             'postIds' => [],
         ],
         'servicesSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('service_section_filters') : [],
+        'servicesTermsSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('services_terms_slider') : [],
         'servicesSliderSimple' => [
             'title'   => $acf_get ? ($acf_get('service_section_title', OPTION_ID) ?: '') : '',
             'text'    => $acf_get ? ($acf_get('service_section_text', OPTION_ID) ?: '') : '',

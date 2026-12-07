@@ -1,0 +1,31 @@
+{
+  "apiVersion": 3,
+  "title": "Слайдер рубрик услуг",
+  "name": "my-theme/services-terms-slider",
+  "category": "tolstenko-services",
+  "icon": "slides",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "multiple": true
+  },
+  "attributes": {
+    "subtitle": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "render": "file:./template.php",
+  "description": "Рубрики услуг карточками — 1в1 со «Слайдером услуг», без выбора услуг. Данные карточки рубрики — на странице редактирования рубрики (вкладка «Карточка рубрики»), заголовок и текст — из таба «Слайдер рубрик услуг»."
+}

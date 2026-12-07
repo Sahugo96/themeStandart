@@ -89,6 +89,7 @@ function theme_get_block_category_map(): array
         'service-section'        => 'tolstenko-services',
         'services-slider'        => 'tolstenko-services',
         'services-slider-simple' => 'tolstenko-services',
+        'services-terms-slider'  => 'tolstenko-services',
 
 
         // Отзывы

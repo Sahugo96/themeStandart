@@ -95,6 +95,56 @@
     },
   });
 
+  registerBlockType('my-theme/services-terms-slider', {
+    apiVersion: 3,
+    edit: function (props) {
+      var attributes = props.attributes;
+      var setAttributes = props.setAttributes;
+      var sliderDefaults = getDefaults('servicesTermsSlider');
+      var blockProps = useBlockProps({
+        className: 'theme-block theme-block--services-terms-slider',
+        style: controls.blockShell(colors.accent),
+      });
+
+      return el(
+        'div',
+        blockProps,
+        controls.blockTitle('Слайдер рубрик услуг', colors.accent),
+        controls.textField({
+          label: 'Бейдж над заголовком',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.subtitle,
+          placeholder: sliderDefaults.subtitle || '',
+          onChange: function (value) {
+            setAttributes({ subtitle: value });
+          },
+        }),
+        controls.textareaField({
+          label: 'Заголовок (HTML, акцентная часть — в <span>)',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.title,
+          placeholder: sliderDefaults.title || '',
+          onChange: function (value) {
+            setAttributes({ title: value });
+          },
+        }),
+        controls.textareaField({
+          label: 'Текст',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.text,
+          placeholder: sliderDefaults.text || '',
+          onChange: function (value) {
+            setAttributes({ text: value });
+          },
+        }),
+        controls.blockHint('Карточки — рубрики услуг: заголовок — название рубрики, «Подробнее» — страница рубрики. Текст, цена и изображение — вкладка «Карточка рубрики» в редакторе рубрики')
+      );
+    },
+    save: function () {
+      return null;
+    },
+  });
+
   registerBlockType('my-theme/services-slider-simple', {
     apiVersion: 3,
     edit: function (props) {

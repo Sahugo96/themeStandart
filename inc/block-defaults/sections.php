@@ -65,6 +65,7 @@ function tolstenko_block_defaults_tab_groups() {
 				'blog_section_filters'    => 'Статьи',
 				'services_tiles'          => 'Плитка услуг',
 				'blog_tiles'              => 'Плитка статей',
+				'services_terms_slider'   => 'Слайдер рубрик услуг',
 			),
 		),
 		// Секции страницы с шаблоном «Contacts page» (блоки доступны только на ней).

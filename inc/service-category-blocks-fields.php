@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const TOLSTENKO_SC_BLOCKS_META = '_tolstenko_sc_blocks';
+const TOLSTENKO_SC_CARD_META = '_tolstenko_service_cat_card';
 
 add_action( 'service_cat_edit_form_fields', 'theme_service_category_blocks_fields', 20 );
 add_action( 'edited_service_cat', 'theme_save_service_category_blocks_fields', 20 );
@@ -455,10 +456,44 @@ function theme_service_category_blocks_fields( $term ) {
 	}
 	?>
 	<tr class="form-field">
-		<th scope="row"><label><?php esc_html_e( 'Блоки страницы рубрики', 'tolstenko-theme' ); ?></label></th>
+		<th scope="row"><label><?php esc_html_e( 'Карточка рубрики', 'tolstenko-theme' ); ?></label></th>
 		<td>
 			<?php wp_nonce_field( 'theme_sc_blocks_save', 'theme_sc_blocks_nonce' ); ?>
-			<p class="description" style="margin-bottom:10px;"><?php esc_html_e( 'Заполненные поля перекрывают контент блока на странице этой рубрики. Пустые поля — как на странице «Услуги». Табы соответствуют блокам, добавленным на страницу «Услуги» (шаблон Archive service), и обновляются автоматически при её редактировании.', 'tolstenko-theme' ); ?></p>
+			<?php
+			$card_meta    = get_term_meta( $term->term_id, TOLSTENKO_SC_CARD_META, true );
+			$card_meta    = is_array( $card_meta ) ? $card_meta : [];
+			$card_img_id  = (int) ( $card_meta['image'] ?? 0 );
+			$card_img_url = $card_img_id ? wp_get_attachment_image_url( $card_img_id, 'medium' ) : '';
+			?>
+
+			<div class="theme-sc-field">
+				<label><strong><?php esc_html_e( 'Изображение', 'tolstenko-theme' ); ?></strong></label>
+				<input type="hidden" id="theme-sc-card-image" name="tolstenko_sc_card[image]" value="<?php echo (int) $card_img_id; ?>">
+				<p><button type="button" class="button theme-sc-pick" data-input="theme-sc-card-image" data-preview="theme-sc-card-image-preview"><?php esc_html_e( 'Выбрать изображение', 'tolstenko-theme' ); ?></button></p>
+				<div id="theme-sc-card-image-preview"><?php if ( $card_img_url ) : ?><img src="<?php echo esc_url( $card_img_url ); ?>" alt=""><?php endif; ?></div>
+			</div>
+
+			<div class="theme-sc-field">
+				<label for="theme-sc-card-text"><strong><?php esc_html_e( 'Текст на карточке', 'tolstenko-theme' ); ?></strong></label>
+				<textarea id="theme-sc-card-text" name="tolstenko_sc_card[text]" rows="3"><?php echo esc_textarea( (string) ( $card_meta['text'] ?? '' ) ); ?></textarea>
+			</div>
+
+			<div class="theme-sc-field">
+				<label for="theme-sc-card-price"><strong><?php esc_html_e( 'Стоимость', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-price" name="tolstenko_sc_card[price]" value="<?php echo esc_attr( (string) ( $card_meta['price'] ?? '' ) ); ?>" placeholder="12 000 $">
+				<p class="description"><?php esc_html_e( 'Выводится как «от 12 000 $». Пусто = строка не выводится.', 'tolstenko-theme' ); ?></p>
+			</div>
+
+			<div class="theme-sc-field">
+				<label for="theme-sc-card-consult-url"><strong><?php esc_html_e( 'Ссылка кнопки «Консультация»', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-consult-url" name="tolstenko_sc_card[consult_url]" value="<?php echo esc_attr( (string) ( $card_meta['consult_url'] ?? '' ) ); ?>" placeholder="#modal">
+				<p class="description"><?php esc_html_e( 'Пусто = открывается форма заявки (#modal). Можно указать URL или якорь.', 'tolstenko-theme' ); ?></p>
+			</div>
+		</td>
+	</tr>
+	<tr class="form-field">
+		<th scope="row"><label><?php esc_html_e( 'Блоки страницы рубрики', 'tolstenko-theme' ); ?></label></th>
+		<td>
 			<div class="theme-sc-wrap">
 				<div class="theme-sc-tabs">
 					<?php $first = true; ?>
@@ -703,6 +738,63 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 	} else {
 		delete_term_meta( $term_id, TOLSTENKO_SC_BLOCKS_META );
 	}
+
+	// Карточка рубрики (слайдер рубрик услуг) — те же поля, что в метабоксе «Карточка услуги».
+	$card_raw = isset( $_POST['tolstenko_sc_card'] ) && is_array( $_POST['tolstenko_sc_card'] ) ? wp_unslash( $_POST['tolstenko_sc_card'] ) : [];
+	$card_out = array(
+		'image'       => isset( $card_raw['image'] ) ? (int) $card_raw['image'] : 0,
+		'text'        => sanitize_textarea_field( $card_raw['text'] ?? '' ),
+		'price'       => sanitize_text_field( $card_raw['price'] ?? '' ),
+		'consult_url' => function_exists( 'tolstenko_service_sanitize_link' )
+			? tolstenko_service_sanitize_link( $card_raw['consult_url'] ?? '' )
+			: esc_url_raw( trim( (string) ( $card_raw['consult_url'] ?? '' ) ) ),
+	);
+
+	$card_has_any = false;
+	foreach ( $card_out as $card_value ) {
+		if ( ( is_string( $card_value ) && $card_value !== '' ) || ( is_int( $card_value ) && $card_value > 0 ) ) {
+			$card_has_any = true;
+			break;
+		}
+	}
+
+	if ( $card_has_any ) {
+		update_term_meta( $term_id, TOLSTENKO_SC_CARD_META, $card_out );
+	} else {
+		delete_term_meta( $term_id, TOLSTENKO_SC_CARD_META );
+	}
+}
+
+/**
+ * ФРОНТ: данные карточки рубрики услуг (для «Слайдера рубрик услуг»).
+ * Поля — те же, что в метабоксе «Карточка услуги»: текст, цена, изображение;
+ * заголовок — название рубрики, ссылка «Подробнее» — страница рубрики.
+ *
+ * @param int|WP_Term $term_id Терм или его ID.
+ * @return array{title: string, text: string, price: string, image_id: int, link: string, consult_url: string}|array{}
+ */
+function theme_get_service_term_card_data( $term_id ): array {
+	$term = $term_id instanceof WP_Term ? $term_id : get_term( (int) $term_id );
+	if ( ! $term instanceof WP_Term ) {
+		return [];
+	}
+
+	$meta = get_term_meta( $term->term_id, TOLSTENKO_SC_CARD_META, true );
+	$meta = is_array( $meta ) ? $meta : [];
+
+	$link = get_term_link( $term );
+	$link = is_wp_error( $link ) ? '' : (string) $link;
+
+	$consult_url = trim( (string) ( $meta['consult_url'] ?? '' ) );
+
+	return array(
+		'title'       => (string) $term->name,
+		'text'        => trim( (string) ( $meta['text'] ?? '' ) ),
+		'price'       => trim( (string) ( $meta['price'] ?? '' ) ),
+		'image_id'    => (int) ( $meta['image'] ?? 0 ),
+		'link'        => $link,
+		'consult_url' => $consult_url !== '' ? $consult_url : '#modal',
+	);
 }
 
 /**
