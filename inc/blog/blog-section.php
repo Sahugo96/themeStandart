@@ -50,12 +50,12 @@ function theme_render_blog_section_button( $text ) {
 	$url     = $page_id ? (string) get_permalink( $page_id ) : (string) get_post_type_archive_link( 'blog' );
 	$url     = $url !== '' ? $url : home_url( '/blog/' );
 	?>
-	<a class="blog-section__btn default-btn" href="<?php echo esc_url( $url ); ?>">
+	<!-- <a class="blog-section__btn default-btn" href="<?php echo esc_url( $url ); ?>">
 		<?php echo esc_html( $text ); ?>
 		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 			<path d="M5.87524 14.1246L13.5356 6.46426M7.05376 5.875H13.2915C13.7517 5.875 14.1248 6.2481 14.1248 6.70833V12.9461" stroke="black" stroke-width="2" stroke-linecap="round" />
 		</svg>
-	</a>
+	</a> -->
 	<?php
 }
 

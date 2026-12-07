@@ -66,7 +66,7 @@ $final_note = trim((string) ($data['final_note'] ?? ''));
     <div class="quiz__inner">
       <div class="quiz__intro br-30">
         <?php if ($title !== '') : ?>
-          <h2 class="quiz__title"><?= $title; ?></h2>
+          <div class="quiz__title"><?= $title; ?></div>
         <?php endif; ?>
 
         <?php if ($text !== '') : ?>

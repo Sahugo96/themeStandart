@@ -10,5 +10,5 @@ $faq_data = theme_get_faq_section_data([
     'form_text'  => isset($attributes['form_text']) ? $attributes['form_text'] : '',
 ]);
 
-set_query_var('faq_data', $faq_data);
+set_query_var('faq_data', theme_sc_merge_term_data('faq', $faq_data));
 get_template_part('pages/sections/faq');

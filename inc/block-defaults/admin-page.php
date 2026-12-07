@@ -113,6 +113,7 @@ function tolstenko_render_block_defaults_admin_page() {
 		$all['documents']['items'] = array();
 	}
 	?>
+	<style>#footer-thankyou {display: none;}</style>
 	<div class="wrap">
 	<h1><?php esc_html_e( 'Настройки сайта: дефолты блоков', 'tolstenko-theme' ); ?></h1>
 	<?php
@@ -257,6 +258,6 @@ function tolstenko_render_contacts_defaults_admin_page() {
 	</div>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
-	</div>
+</div>
 	<?php
 }

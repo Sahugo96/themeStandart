@@ -6,10 +6,10 @@ add_action('wp', 'theme_disable_blog_auto_views_likes', 20);
 
 function theme_disable_blog_auto_views_likes(): void
 {
-    if (!(is_singular('blog') || (function_exists('theme_is_document_page') && is_page() && theme_is_document_page(get_queried_object_id())))) {
-        return;
-    }
-
+    // Авто-вывод лайков отключён на всём сайте: тема рендерит статистику сама
+    // (модуль stats, theme_get_post_views_count()), а карточки услуг читают
+    // the_content() для проверки контента — авто-вставка плагина в основном
+    // цикле (архивы, хабы) делает пустые записи «непустыми».
     remove_filter('the_content', 'wp_ulike_put_posts', 15);
     remove_filter('the_excerpt', 'wp_ulike_put_posts', 15);
 }

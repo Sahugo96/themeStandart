@@ -201,7 +201,7 @@ body:has(> #wpadminbar) .header {
 }
 @media (max-width: 991px) {
   body:has(> #wpadminbar) .header.scroll {
-    top: 0;
+    top: 2px;
   }
 }
 
@@ -1314,6 +1314,8 @@ body:has(> #wpadminbar) .header {
     margin: 0 -3.125vw;
     padding: 0 3.125vw;
     border-radius: 2.344vw;
+    -webkit-transition: all 0.3s linear;
+    transition: all 0.3s linear;
   }
 }
 @media (min-width: 1441px) {
@@ -1862,6 +1864,16 @@ body:has(> #wpadminbar) .header {
   padding-top: 0;
   padding-bottom: 0;
   overflow: hidden;
+}
+@media (min-width: 992px) {
+  .header.scroll:not(.active) .header__bar {
+    height: 6.641vw;
+  }
+}
+@media (min-width: 1441px) {
+  .header.scroll:not(.active) .header__bar {
+    height: 4.427vw;
+  }
 }
 
 .lang {
@@ -3379,6 +3391,68 @@ body:has(> #wpadminbar) .header {
   .redactor p + p {
     margin-top: 0.521vw;
   }
+}
+.redactor .compare-table {
+  padding-top: 3.101vw;
+  padding-bottom: 4.134vw;
+}
+@media (min-width: 992px) {
+  .redactor .compare-table {
+    padding-top: 1.094vw;
+    padding-bottom: 1.406vw;
+  }
+}
+@media (min-width: 1441px) {
+  .redactor .compare-table {
+    padding-top: 0.729vw;
+    padding-bottom: 0.938vw;
+  }
+}
+.redactor .compare-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.redactor .compare-table th,
+.redactor .compare-table td {
+  border: 1px solid var(--additional-gray-20-color);
+  padding: 2.067vw 3.101vw;
+  text-align: left;
+  font-size: 3.359vw;
+  line-height: 1.4;
+  color: var(--white-color);
+}
+@media (min-width: 992px) {
+  .redactor .compare-table th,
+  .redactor .compare-table td {
+    font-size: 1.016vw;
+    padding: 0.625vw 0.938vw;
+  }
+}
+@media (min-width: 1441px) {
+  .redactor .compare-table th,
+  .redactor .compare-table td {
+    font-size: 0.677vw;
+    padding: 0.417vw 0.625vw;
+  }
+}
+.redactor .compare-table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 2.842vw;
+  background-color: var(--additional-gray-10-color);
+}
+@media (min-width: 992px) {
+  .redactor .compare-table th {
+    font-size: 0.859vw;
+  }
+}
+@media (min-width: 1441px) {
+  .redactor .compare-table th {
+    font-size: 0.573vw;
+  }
+}
+.redactor .compare-table tr:nth-child(even) td {
+  background-color: var(--additional-gray-5-color);
 }
 
 /* ---------- Абзацы в текстах секций ---------- */
@@ -13041,6 +13115,16 @@ body:has(> #wpadminbar) .header {
   grid-gap: 4.134vw;
 }
 @media (min-width: 992px) {
+  .blog-section[data-card=blog_slider] .blog-section__splide:not(.is-initialized) .blog-section__splide-list.splide__list {
+    grid-gap: 1.25vw;
+  }
+}
+@media (min-width: 1441px) {
+  .blog-section[data-card=blog_slider] .blog-section__splide:not(.is-initialized) .blog-section__splide-list.splide__list {
+    grid-gap: 0.833vw;
+  }
+}
+@media (min-width: 992px) {
   .blog-section[data-card=blog_slider] .blog-section__splide-list.splide__list {
     display: -webkit-box;
     display: -ms-flexbox;
@@ -13729,12 +13813,12 @@ body:has(> #wpadminbar) .header {
 }
 @media (min-width: 992px) {
   .seo-section__body {
-    max-height: 43.75vw;
+    max-height: 37.5vw;
   }
 }
 @media (min-width: 1441px) {
   .seo-section__body {
-    max-height: 29.167vw;
+    max-height: 25vw;
   }
 }
 .seo-section__body::after {

@@ -129,6 +129,7 @@ function theme_enqueue_block_editor_assets_localized(): void
             'postIds' => [],
         ],
         'servicesSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('service_section_filters') : [],
+        'servicesTermsSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('services_terms_slider') : [],
         'servicesSliderSimple' => [
             'title'   => $acf_get ? ($acf_get('service_section_title', OPTION_ID) ?: '') : '',
             'text'    => $acf_get ? ($acf_get('service_section_text', OPTION_ID) ?: '') : '',
@@ -172,6 +173,44 @@ function theme_enqueue_contacts_blocks_editor_script(): void
     ]);
 }
 add_action('enqueue_block_editor_assets', 'theme_enqueue_contacts_blocks_editor_script');
+
+/**
+ * Блоки, привязанные к шаблонам архивов: живое ограничение по шаблону страницы (см. скрипт).
+ */
+function theme_enqueue_template_blocks_editor_script(): void
+{
+    $file = get_template_directory() . '/assets/js/editor-template-blocks.js';
+
+    if (!is_readable($file)) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'my-theme-editor-template-blocks',
+        get_template_directory_uri() . '/assets/js/editor-template-blocks.js',
+        ['wp-data', 'wp-blocks', 'wp-editor', 'wp-block-editor'],
+        filemtime($file),
+        true
+    );
+
+    wp_localize_script('my-theme-editor-template-blocks', 'themeTemplateBlocks', [
+        'rules' => [
+            [
+                'names'    => ['my-theme/services-terms-slider'],
+                'exceptOn' => 'archive-service.php',
+            ],
+            [
+                'names'   => ['my-theme/service-section'],
+                'onlyOn'  => 'archive-service.php',
+            ],
+            [
+                'names'   => ['my-theme/blog-tiles'],
+                'onlyOn'  => 'archive-blog.php',
+            ],
+        ],
+    ]);
+}
+add_action('enqueue_block_editor_assets', 'theme_enqueue_template_blocks_editor_script');
 
 /**
  * Стили превью холста редактора (внутрь iframe, не в админ-оболочку).

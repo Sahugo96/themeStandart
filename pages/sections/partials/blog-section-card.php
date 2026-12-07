@@ -56,7 +56,7 @@ $formatted_date = tolstenko_get_blog_date_label($post_id);
 				</div>
 			<?php endif; ?>
 
-			<h4 class="blog-card__title"><?= esc_html($title); ?></h4>
+			<div class="blog-card__title"><?= esc_html($title); ?></div>
 
 			<?php if (trim($card_text) !== '') : ?>
 				<div class="blog-card__text line-13-15"><?= esc_html($card_text); ?></div>

@@ -122,6 +122,12 @@
     display: flex;
     flex-direction: column;
     grid-gap: vw(16px, $mobile);
+    @media (min-width: $desk) {
+      grid-gap: vw(16px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      grid-gap: vw(16px, $desktop_large);
+    }
   }
 
   .blog-section__splide-list.splide__list {

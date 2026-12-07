@@ -18,6 +18,6 @@ foreach (['cards', 'links', 'rows'] as $key) {
     $flagship_data[$key] = isset($attributes[$key]) && is_array($attributes[$key]) ? $attributes[$key] : [];
 }
 
-set_query_var('flagship_data', $flagship_data);
+set_query_var('flagship_data', theme_sc_merge_term_data('flagship', $flagship_data));
 
 get_template_part('pages/sections/flagship');

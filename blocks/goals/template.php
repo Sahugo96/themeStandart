@@ -20,7 +20,7 @@ $has_items = (bool) array_filter($items, static function ($item) {
 });
 $goals_data['items'] = $has_items ? $items : [];
 
-set_query_var('goals_data', $goals_data);
+set_query_var('goals_data', theme_sc_merge_term_data('goals', $goals_data));
 
 get_template_part('pages/sections/goals');
 

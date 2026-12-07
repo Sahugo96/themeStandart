@@ -262,6 +262,55 @@
       margin-top: vw(10px, $desktop_large);
     }
   }
+
+  .compare-table {
+    padding-top: vw(12px, $mobile);
+    padding-bottom: vw(16px, $mobile);
+    @media (min-width: $desk) {
+      padding-top: vw(14px, $desktop);
+      padding-bottom: vw(18px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-top: vw(14px, $desktop_large);
+      padding-bottom: vw(18px, $desktop_large);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      border: 1px solid var(--additional-gray-20-color);
+      padding: vw(8px, $mobile) vw(12px, $mobile);
+      text-align: left;
+      font-size: vw(13px, $mobile);
+      line-height: 1.4;
+      color: var(--white-color);
+      @media (min-width: $desk) {
+        font-size: vw(13px, $desktop);
+        padding: vw(8px, $desktop) vw(12px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        font-size: vw(13px, $desktop_large);
+        padding: vw(8px, $desktop_large) vw(12px, $desktop_large);
+      }
+    }
+    th {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: vw(11px, $mobile);
+      background-color: var(--additional-gray-10-color);
+      @media (min-width: $desk) {
+        font-size: vw(11px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        font-size: vw(11px, $desktop_large);
+      }
+    }
+    tr:nth-child(even) td {
+      background-color: var(--additional-gray-5-color);
+    }
+  }
 }
 /* ---------- Абзацы в текстах секций ---------- */
 .process__item-inner p,

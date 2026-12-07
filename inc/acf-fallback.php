@@ -31,11 +31,5 @@ function theme_get_field($selector, $post_id = false, $format_value = true)
     return get_field($selector, $post_id, $format_value);
 }
 
-// Если ACF отсутствует — сообщаем администратору (в админке).
-add_action('admin_notices', function () {
-    if (function_exists('get_field') || !current_user_can('manage_options')) {
-        return;
-    }
+// Уведомление об отсутствии ACF скрыто по требованию (fallback-логика работает без него).
 
-    echo '<div class="notice notice-warning"><p><strong>Tolstenko Theme:</strong> не активен плагин <strong>Advanced Custom Fields (ACF)</strong>. Поля, которые хранятся в ACF, будут пустыми. Установите и активируйте ACF.</p></div>';
-});
