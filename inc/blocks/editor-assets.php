@@ -175,6 +175,44 @@ function theme_enqueue_contacts_blocks_editor_script(): void
 add_action('enqueue_block_editor_assets', 'theme_enqueue_contacts_blocks_editor_script');
 
 /**
+ * Блоки, привязанные к шаблонам архивов: живое ограничение по шаблону страницы (см. скрипт).
+ */
+function theme_enqueue_template_blocks_editor_script(): void
+{
+    $file = get_template_directory() . '/assets/js/editor-template-blocks.js';
+
+    if (!is_readable($file)) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'my-theme-editor-template-blocks',
+        get_template_directory_uri() . '/assets/js/editor-template-blocks.js',
+        ['wp-data', 'wp-blocks', 'wp-editor', 'wp-block-editor'],
+        filemtime($file),
+        true
+    );
+
+    wp_localize_script('my-theme-editor-template-blocks', 'themeTemplateBlocks', [
+        'rules' => [
+            [
+                'names'    => ['my-theme/services-terms-slider'],
+                'exceptOn' => 'archive-service.php',
+            ],
+            [
+                'names'   => ['my-theme/service-section'],
+                'onlyOn'  => 'archive-service.php',
+            ],
+            [
+                'names'   => ['my-theme/blog-tiles'],
+                'onlyOn'  => 'archive-blog.php',
+            ],
+        ],
+    ]);
+}
+add_action('enqueue_block_editor_assets', 'theme_enqueue_template_blocks_editor_script');
+
+/**
  * Стили превью холста редактора (внутрь iframe, не в админ-оболочку).
  */
 function theme_block_editor_canvas_styles(array $settings): array

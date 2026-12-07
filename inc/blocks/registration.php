@@ -203,6 +203,25 @@ function theme_allowed_block_types($allowed_block_types, $editor_context)
         $allowed = array_diff($allowed, theme_contacts_block_names());
     }
 
+    // Блоки, привязанные к шаблонам страниц-архивов (живое обновление —
+    // assets/js/editor-template-blocks.js).
+    $is_service_archive = $post instanceof WP_Post && $post->post_type === 'page' && get_page_template_slug($post) === 'archive-service.php';
+    $is_blog_archive    = $post instanceof WP_Post && $post->post_type === 'page' && get_page_template_slug($post) === 'archive-blog.php';
+
+    // «Слайдер рубрик услуг» не нужен на архиве услуг: карточки рубрик
+    // редактируются на страницах самих рубрик.
+    if ($is_service_archive) {
+        $allowed = array_diff($allowed, ['my-theme/services-terms-slider']);
+    }
+
+    // «Плитка услуг» и «Плитка статей» — только на своих архивах.
+    if (!$is_service_archive) {
+        $allowed = array_diff($allowed, ['my-theme/service-section']);
+    }
+    if (!$is_blog_archive) {
+        $allowed = array_diff($allowed, ['my-theme/blog-tiles']);
+    }
+
     return array_values(array_unique($allowed));
 }
 add_filter('allowed_block_types_all', 'theme_allowed_block_types', 10, 2);

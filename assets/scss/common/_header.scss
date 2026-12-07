@@ -264,6 +264,7 @@
       margin: 0 vw(-40px, $desktop);
       padding: 0 vw(40px, $desktop);
       border-radius: vw(30px, $desktop);
+      transition: all .3s linear;
     }
     @media (min-width: $desk_large) {
       grid-gap: vw(10px, $desktop_large);
@@ -724,10 +725,22 @@
   }
 
   // При прокрутке вниз верхняя строка прячется (headerScroll.js).
-  &.scroll:not(.active) .header__top {
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    overflow: hidden;
+  &.scroll:not(.active) {
+
+    .header__top {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+
+    .header__bar {
+      @media (min-width: $desk) {
+        height: vw(85px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        height: vw(85px, $desktop_large);
+      }
+    }
   }
 }

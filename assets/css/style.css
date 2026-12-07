@@ -201,7 +201,7 @@ body:has(> #wpadminbar) .header {
 }
 @media (max-width: 991px) {
   body:has(> #wpadminbar) .header.scroll {
-    top: 0;
+    top: 2px;
   }
 }
 
@@ -1314,6 +1314,8 @@ body:has(> #wpadminbar) .header {
     margin: 0 -3.125vw;
     padding: 0 3.125vw;
     border-radius: 2.344vw;
+    -webkit-transition: all 0.3s linear;
+    transition: all 0.3s linear;
   }
 }
 @media (min-width: 1441px) {
@@ -1862,6 +1864,16 @@ body:has(> #wpadminbar) .header {
   padding-top: 0;
   padding-bottom: 0;
   overflow: hidden;
+}
+@media (min-width: 992px) {
+  .header.scroll:not(.active) .header__bar {
+    height: 6.641vw;
+  }
+}
+@media (min-width: 1441px) {
+  .header.scroll:not(.active) .header__bar {
+    height: 4.427vw;
+  }
 }
 
 .lang {
