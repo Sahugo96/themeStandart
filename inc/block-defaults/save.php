@@ -25,9 +25,29 @@ function tolstenko_save_block_defaults_from_request() {
 	$lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
 	$is_translation = function_exists( 'theme_settings_is_translation' ) && theme_settings_is_translation( $lang );
 
-	$raw = isset( $_POST['tolstenko_block_defaults'] ) ? wp_unslash( $_POST['tolstenko_block_defaults'] ) : array();
+	$raw = array();
+	if ( isset( $_POST['tolstenko_block_defaults_json'] ) && is_string( $_POST['tolstenko_block_defaults_json'] ) && $_POST['tolstenko_block_defaults_json'] !== '' ) {
+		$decoded = json_decode( wp_unslash( $_POST['tolstenko_block_defaults_json'] ), true );
+		if ( is_array( $decoded ) ) {
+			$raw = $decoded;
+		}
+	} elseif ( isset( $_POST['tolstenko_block_defaults'] ) ) {
+		$raw = wp_unslash( $_POST['tolstenko_block_defaults'] );
+	}
 	if ( ! is_array( $raw ) ) {
 		$raw = array();
+	}
+
+	// Явный список секций, присутствовавших в отправленной форме (позволяет сохранить
+	// секцию с полностью удалённым повторителем, например hero_stats, когда в $raw нет ключа).
+	$submitted_sections = array();
+	if ( isset( $_POST['tolstenko_block_defaults_sections'] ) && is_array( $_POST['tolstenko_block_defaults_sections'] ) ) {
+		foreach ( wp_unslash( $_POST['tolstenko_block_defaults_sections'] ) as $sec_key ) {
+			$sec_key = sanitize_key( (string) $sec_key );
+			if ( $sec_key !== '' ) {
+				$submitted_sections[ $sec_key ] = true;
+			}
+		}
 	}
 
 	$section_keys = tolstenko_block_defaults_section_keys();
@@ -40,8 +60,11 @@ function tolstenko_save_block_defaults_from_request() {
 
 	foreach ( $section_keys as $section_key ) {
 		// Секции нет в отправленной форме — оставляем её сохранённые значения.
-		if ( ! array_key_exists( $section_key, $raw ) ) {
+		if ( ! array_key_exists( $section_key, $raw ) && ! isset( $submitted_sections[ $section_key ] ) ) {
 			continue;
+		}
+		if ( ! array_key_exists( $section_key, $raw ) || ! is_array( $raw[ $section_key ] ) ) {
+			$raw[ $section_key ] = array();
 		}
 		$save_file = tolstenko_block_defaults_section_file( $section_key, 'save.php' );
 		if ( $save_file ) {
@@ -55,7 +78,7 @@ function tolstenko_save_block_defaults_from_request() {
 		}
 	}
 
-	// Перевод: храним только перезаписанные секции, без общих для языков ключей.
+	// Перевод: обновляем только секции текущей формы, сохраняя переводы остальных страниц.
 	if ( $is_translation ) {
 		$form_out = array();
 		foreach ( $processed as $section_key ) {
@@ -63,7 +86,7 @@ function tolstenko_save_block_defaults_from_request() {
 				$form_out[ $section_key ] = $out[ $section_key ];
 			}
 		}
-		theme_settings_save_translation( 'tolstenko_block_defaults', $lang, $form_out, theme_settings_post_id_keys() );
+		theme_settings_save_translation( 'tolstenko_block_defaults', $lang, $form_out, theme_settings_post_id_keys(), true );
 		return;
 	}
 

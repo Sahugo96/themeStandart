@@ -9,3 +9,4 @@ set_query_var('result_data', theme_sc_merge_term_data('result', [
 ]));
 
 get_template_part('pages/sections/result');
+set_query_var('result_data', []);

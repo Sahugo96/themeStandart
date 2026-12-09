@@ -9,3 +9,4 @@ set_query_var('why_us_data', theme_sc_merge_term_data('why-us', [
 ]));
 
 get_template_part('pages/sections/why-us');
+set_query_var('why_us_data', []);

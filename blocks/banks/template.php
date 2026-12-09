@@ -12,3 +12,4 @@ set_query_var('banks_data', theme_sc_merge_term_data('banks', [
 ]));
 
 get_template_part('pages/sections/banks');
+set_query_var('banks_data', []);

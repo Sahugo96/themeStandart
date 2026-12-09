@@ -16,9 +16,10 @@ $data = function_exists('tolstenko_get_block_defaults')
     ? tolstenko_get_block_defaults('field_template')
     : array();
 
-// 0. Чекбокс (булев флаг включения блока).
-$enabled = !empty($attributes['enabled'])
-    || !empty($data['enabled']);
+// 0. Чекбокс (булев флаг включения блока): явный выбор в блоке имеет приоритет над дефолтом.
+$enabled = array_key_exists('enabled', $attributes)
+    ? !empty($attributes['enabled'])
+    : !empty($data['enabled']);
 
 if (!$enabled) {
     return;

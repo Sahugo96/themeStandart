@@ -12,3 +12,4 @@ $faq_data = theme_get_faq_section_data([
 
 set_query_var('faq_data', theme_sc_merge_term_data('faq', $faq_data));
 get_template_part('pages/sections/faq');
+set_query_var('faq_data', []);

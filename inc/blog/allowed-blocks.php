@@ -352,10 +352,7 @@ function tolstenko_render_blog_content_defaults_admin_page() {
 		return;
 	}
 
-	// Страница правит заводские дефолты основного языка (вкладок языков нет,
-	// save пишет в общую опцию): показываем именно основной язык, чтобы
-	// сохранялось то, что видно, независимо от языка интерфейса Polylang.
-	theme_settings_set_lang( theme_settings_default_lang() );
+	$settings_lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
 
 	if (
 		isset( $_POST['tolstenko_blog_blocks_nonce'] )
@@ -365,10 +362,19 @@ function tolstenko_render_blog_content_defaults_admin_page() {
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Дефолты блоков тела статьи сохранены.', 'tolstenko-theme' ) . '</p></div>';
 	}
 
-	$schema = tolstenko_blog_content_defaults_schema();
-	$all    = array();
-	foreach ( array_keys( $schema ) as $key ) {
-		$all[ $key ] = tolstenko_get_blog_content_defaults( $key );
+	if ( function_exists( 'theme_settings_set_lang' ) ) {
+		theme_settings_set_lang( $settings_lang !== '' ? $settings_lang : theme_settings_default_lang() );
+	}
+	try {
+		$schema = tolstenko_blog_content_defaults_schema();
+		$all    = array();
+		foreach ( array_keys( $schema ) as $key ) {
+			$all[ $key ] = tolstenko_get_blog_content_defaults( $key );
+		}
+	} finally {
+		if ( function_exists( 'theme_settings_set_lang' ) ) {
+			theme_settings_set_lang( null );
+		}
 	}
 
 	$li   = $all['blog_large_img'];
@@ -391,12 +397,20 @@ function tolstenko_render_blog_content_defaults_admin_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Блоки для статей', 'tolstenko-theme' ); ?></h1>
+		<?php
+		if ( function_exists( 'theme_settings_render_lang_tabs' ) ) {
+			theme_settings_render_lang_tabs( admin_url( 'admin.php?page=tolstenko-blog-blocks' ) );
+		}
+		?>
 		<p class="description">
 			<?php esc_html_e( 'Дефолтное наполнение блоков тела статьи, акции и кейса. Пустые поля в блоке на записи подставляют значения отсюда.', 'tolstenko-theme' ); ?>
 		</p>
 
 		<form method="post" action="" id="tolstenko-blog-content-defaults">
 			<?php wp_nonce_field( 'tolstenko_blog_content_defaults_save', 'tolstenko_blog_blocks_nonce' ); ?>
+			<?php if ( $settings_lang !== '' ) : ?>
+				<input type="hidden" name="settings_lang" value="<?php echo esc_attr( $settings_lang ); ?>">
+			<?php endif; ?>
 
 			<style>
 				.tolstenko-bcd-panel{background:#fff;border:1px solid #dcdcde;padding:14px 16px;margin:0 0 14px;max-width:860px}
@@ -853,14 +867,17 @@ function tolstenko_render_blog_content_defaults_admin_page() {
  * Сохранить дефолты тела статьи в tolstenko_block_defaults.
  */
 function tolstenko_save_blog_content_defaults_from_request() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$lang           = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
+	$is_translation = function_exists( 'theme_settings_is_translation' ) && theme_settings_is_translation( $lang );
+
 	$raw_all = isset( $_POST['tolstenko_block_defaults'] ) && is_array( $_POST['tolstenko_block_defaults'] )
 		? wp_unslash( $_POST['tolstenko_block_defaults'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		: array();
 
-	$saved = get_option( 'tolstenko_block_defaults', array() );
-	if ( ! is_array( $saved ) ) {
-		$saved = array();
-	}
+	$saved = array();
 
 	$li = isset( $raw_all['blog_large_img'] ) && is_array( $raw_all['blog_large_img'] ) ? $raw_all['blog_large_img'] : array();
 	$saved['blog_large_img'] = array(
@@ -958,5 +975,14 @@ function tolstenko_save_blog_content_defaults_from_request() {
 		'btn_url' => $seo_url === '' || $seo_url === '#modal' ? '' : esc_url_raw( $seo_url ),
 	);
 
-	update_option( 'tolstenko_block_defaults', $saved, false );
+	if ( $is_translation ) {
+		theme_settings_save_translation( 'tolstenko_block_defaults', $lang, $saved, theme_settings_post_id_keys(), true );
+		return;
+	}
+
+	$prev = get_option( 'tolstenko_block_defaults', array() );
+	if ( ! is_array( $prev ) ) {
+		$prev = array();
+	}
+	update_option( 'tolstenko_block_defaults', array_merge( $prev, $saved ), false );
 }

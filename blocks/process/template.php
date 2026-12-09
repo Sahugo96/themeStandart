@@ -10,3 +10,4 @@ set_query_var('process_data', theme_sc_merge_term_data('process', [
 ]));
 
 get_template_part('pages/sections/process');
+set_query_var('process_data', []);

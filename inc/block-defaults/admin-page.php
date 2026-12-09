@@ -150,10 +150,10 @@ function tolstenko_render_block_defaults_admin_page() {
 	?>
 	<form method="post" action="" class="tolstenko-df-form">
 	<?php wp_nonce_field( 'tolstenko_block_defaults_save', 'tolstenko_block_defaults_nonce' ); ?>
+	<input type="hidden" name="tolstenko_block_defaults_json" value="">
 	<?php if ( $settings_lang !== '' ) : ?>
 		<input type="hidden" name="settings_lang" value="<?php echo esc_attr( $settings_lang ); ?>">
 	<?php endif; ?>
-	<p class="description"><?php esc_html_e( 'Редактируйте дефолтные значения блоков. Они используются, когда у конкретной страницы/блока нет своих значений.', 'tolstenko-theme' ); ?></p>
 	<link rel="stylesheet" href="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/css/admin/block-defaults.css' ) ); ?>">
 	<?php tolstenko_post_select_print_assets(); ?>
 	<div class="tolstenko-df">
@@ -188,6 +188,7 @@ function tolstenko_render_block_defaults_admin_page() {
 			foreach ( array_keys( $group['tabs'] ) as $panel_key ) {
 				$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
 				if ( $panel_file ) {
+					echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
 					include $panel_file;
 				}
 			}
@@ -206,8 +207,8 @@ function tolstenko_render_block_defaults_admin_page() {
 	</p>
 	<?php endif; ?>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
+	</form>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
-	</div>
 	<?php
 	if ( function_exists( 'theme_settings_render_shared_fields_script' ) ) {
 		theme_settings_render_shared_fields_script( '.tolstenko-df-form', theme_settings_post_id_keys() );
@@ -250,10 +251,10 @@ function tolstenko_render_contacts_defaults_admin_page() {
 	?>
 	<form method="post" action="" class="tolstenko-df-form">
 	<?php wp_nonce_field( 'tolstenko_block_defaults_save', 'tolstenko_block_defaults_nonce' ); ?>
+	<input type="hidden" name="tolstenko_block_defaults_json" value="">
 	<?php if ( $settings_lang !== '' ) : ?>
 		<input type="hidden" name="settings_lang" value="<?php echo esc_attr( $settings_lang ); ?>">
 	<?php endif; ?>
-	<p class="description"><?php esc_html_e( 'Редактируйте дефолтные значения блоков страницы контактов. Они используются, когда у конкретной страницы/блока нет своих значений.', 'tolstenko-theme' ); ?></p>
 	<link rel="stylesheet" href="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/css/admin/block-defaults.css' ) ); ?>">
 	<?php tolstenko_post_select_print_assets(); ?>
 	<div class="tolstenko-df">
@@ -283,6 +284,7 @@ function tolstenko_render_contacts_defaults_admin_page() {
 		foreach ( $contacts_group['tabs'] as $panel_key => $tab_label ) {
 			$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
 			if ( $panel_file ) {
+				echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
 				include $panel_file;
 			}
 		}
@@ -300,7 +302,13 @@ function tolstenko_render_contacts_defaults_admin_page() {
 	</p>
 	<?php endif; ?>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
+	</form>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
+	<?php
+	if ( function_exists( 'theme_settings_render_shared_fields_script' ) ) {
+		theme_settings_render_shared_fields_script( '.tolstenko-df-form', theme_settings_post_id_keys() );
+	}
+	?>
 </div>
 	<?php
 }

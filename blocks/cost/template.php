@@ -15,3 +15,4 @@ set_query_var('cost_data', theme_sc_merge_term_data('cost', [
 ]));
 
 get_template_part('pages/sections/cost');
+set_query_var('cost_data', []);

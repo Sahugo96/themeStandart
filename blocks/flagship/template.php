@@ -21,3 +21,4 @@ foreach (['cards', 'links', 'rows'] as $key) {
 set_query_var('flagship_data', theme_sc_merge_term_data('flagship', $flagship_data));
 
 get_template_part('pages/sections/flagship');
+set_query_var('flagship_data', []);

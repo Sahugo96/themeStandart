@@ -2,7 +2,7 @@
 // Карточки берутся из REST /wp-json/theme/v1/blog-section (inc/blog/blog-section.php).
 // Перенесено из tolstenko.marketing (assets/js/script.js, «Универсальный REST-фильтр»).
 
-const restUrl = `${window.location.origin}/wp-json/theme/v1/blog-section`;
+const defaultRestUrl = `${window.location.origin}/wp-json/theme/v1/blog-section`;
 
 function animateFadeIn(container) {
   container.querySelectorAll('.fade-in-element').forEach((el, index) => {
@@ -18,7 +18,8 @@ function loadTerm(section, term) {
     return;
   }
 
-  const url = new URL(restUrl);
+  const restUrl = section.dataset.restUrl || defaultRestUrl;
+  const url = new URL(restUrl, window.location.origin);
   url.searchParams.set('term', term || '');
   url.searchParams.set('posts_per_page', section.dataset.postsPerPage || '4');
   url.searchParams.set('post_ids', section.dataset.postIds || '');

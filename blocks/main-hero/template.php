@@ -155,3 +155,4 @@ set_query_var('main_hero_data', theme_sc_merge_term_data('main-hero', array(
 )));
 
 get_template_part('pages/sections/main-hero');
+set_query_var('main_hero_data', []);
