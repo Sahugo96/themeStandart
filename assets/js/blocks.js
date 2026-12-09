@@ -596,6 +596,11 @@
       ta.className = 'wp-editor-area';
       ta.rows = 12;
       ta.value = draftRef.current;
+      function syncTextareaDraft() {
+        draftRef.current = ta.value;
+      }
+      ta.addEventListener('input', syncTextareaDraft);
+      ta.addEventListener('change', syncTextareaDraft);
       host.appendChild(ta);
 
       function mceSettings() {
@@ -606,7 +611,9 @@
                 editor.setContent(draftRef.current || '');
               });
               editor.on('change keyup Undo Redo', function () {
-                draftRef.current = editor.getContent();
+                if (typeof editor.isHidden !== 'function' || !editor.isHidden()) {
+                  draftRef.current = editor.getContent();
+                }
               });
             }
           }),
@@ -631,12 +638,9 @@
 
       return function () {
         window.clearTimeout(timer);
-        if (window.tinymce) {
-          var ed = window.tinymce.get(id);
-          if (ed) {
-            try { draftRef.current = ed.getContent(); } catch (e3) {}
-          }
-        }
+        readDraft();
+        ta.removeEventListener('input', syncTextareaDraft);
+        ta.removeEventListener('change', syncTextareaDraft);
         try { editorLib.remove(id); } catch (e4) {}
         host.innerHTML = '';
       };
@@ -644,7 +648,7 @@
 
     function readDraft() {
       var ed = window.tinymce ? window.tinymce.get(id) : null;
-      if (ed) {
+      if (ed && (typeof ed.isHidden !== 'function' || !ed.isHidden())) {
         try { draftRef.current = ed.getContent(); } catch (e5) {}
         return;
       }

@@ -46,12 +46,38 @@ function theme_get_primary_term_slug(int $post_id, string $taxonomy): string
     return $terms[0]->slug ?? '';
 }
 
-function theme_filter_primary_term_permalink(string $permalink, WP_Post $post): string
+function theme_filter_primary_term_permalink(string $permalink, WP_Post $post, bool $leavename = false, bool $sample = false): string
 {
     $configs = theme_get_primary_term_post_configs();
 
     if (!isset($configs[$post->post_type])) {
         return $permalink;
+    }
+
+    if (
+        (function_exists('get_option') && (string) get_option('permalink_structure') === '')
+        || strpos($permalink, '?') !== false
+    ) {
+        return $permalink;
+    }
+
+    if (!$sample && in_array($post->post_status, ['draft', 'pending', 'auto-draft', 'future'], true)) {
+        return $permalink;
+    }
+
+    if ($leavename) {
+        if (strpos($permalink, '%postname%') !== false) {
+            $slug_part = '%postname%';
+        } elseif (strpos($permalink, '%pagename%') !== false) {
+            $slug_part = '%pagename%';
+        } else {
+            $slug_part = '%' . $post->post_type . '%';
+        }
+    } else {
+        $slug_part = (string) $post->post_name;
+        if ($slug_part === '') {
+            return $permalink;
+        }
     }
 
     $config = $configs[$post->post_type];
@@ -62,10 +88,10 @@ function theme_filter_primary_term_permalink(string $permalink, WP_Post $post): 
     }
 
     return home_url(
-        user_trailingslashit($config['base'] . '/' . $term_slug . '/' . $post->post_name)
+        user_trailingslashit($config['base'] . '/' . $term_slug . '/' . $slug_part)
     );
 }
-add_filter('post_type_link', 'theme_filter_primary_term_permalink', 10, 2);
+add_filter('post_type_link', 'theme_filter_primary_term_permalink', 10, 4);
 
 function theme_primary_term_post_rewrite_rules(): void
 {

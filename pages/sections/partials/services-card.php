@@ -19,24 +19,10 @@ $term       = function_exists('theme_get_primary_term') ? theme_get_primary_term
 $tag        = $term instanceof WP_Term ? (string) $term->name : '';
 $link       = (string) get_permalink($service_id);
 
-// Есть ли что-то в the_content() этой записи.
-$has_content  = false;
-$service_post = get_post($service_id);
-if ($service_post instanceof WP_Post) {
-    global $post;
-    $__saved_post = $post;
-    $post = $service_post;
-    setup_postdata($post);
-
-    ob_start();
-    the_content();
-    $__rendered = ob_get_clean();
-
-    wp_reset_postdata();
-    $post = $__saved_post;
-
-    $has_content = trim($__rendered) !== '';
-}
+// Проверяем наличие контента без рендера the_content() (без рекурсии и порчи глобального $post).
+$has_content = function_exists('theme_service_post_has_content')
+    ? theme_service_post_has_content($service_id)
+    : (trim((string) get_post_field('post_content', $service_id)) !== '');
 ?>
 <article class="services__card <?= esc_attr($card_class); ?>">
 

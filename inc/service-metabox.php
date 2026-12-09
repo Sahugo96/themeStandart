@@ -28,6 +28,66 @@ function tolstenko_service_add_metabox() {
  * @param int $post_id Post ID (0 = текущая запись).
  * @return array{title: string, text: string, price: string, consult_url: string}
  */
+/**
+ * Проверяет наличие непустого контента у записи услуги без вызова the_content()
+ * (избегает рендера 18 секций на карточку, бесконечной рекурсии и порчи глобального $post).
+ *
+ * @param int|WP_Post $post Post ID or WP_Post instance (0 = текущая запись).
+ * @return bool
+ */
+function theme_service_post_has_content( $post = 0 ) {
+	$service_post = $post instanceof WP_Post ? $post : get_post( $post ? (int) $post : (int) get_the_ID() );
+	if ( ! $service_post instanceof WP_Post ) {
+		return false;
+	}
+
+	$raw = (string) $service_post->post_content;
+	if ( trim( $raw ) === '' ) {
+		return false;
+	}
+
+	$has_visible_html = static function ( $html ) {
+		$clean = preg_replace( '/<!--.*?-->/s', '', (string) $html );
+		$text  = trim( str_replace( array( "\xC2\xA0", '&nbsp;' ), '', wp_strip_all_tags( $clean ) ) );
+		if ( $text !== '' ) {
+			return true;
+		}
+		return (bool) preg_match( '/<(?:img|iframe|video|audio|svg|embed|object|form|table|hr)\b/i', $clean );
+	};
+
+	if ( function_exists( 'has_blocks' ) && function_exists( 'parse_blocks' ) && has_blocks( $raw ) ) {
+		$blocks_have_content = static function ( array $blocks ) use ( &$blocks_have_content, $has_visible_html ) {
+			foreach ( $blocks as $block ) {
+				if ( ! is_array( $block ) ) {
+					continue;
+				}
+				$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+				if ( $name !== '' ) {
+					if ( in_array( $name, array( 'core/paragraph', 'core/freeform', 'core/html' ), true ) ) {
+						if ( $has_visible_html( $block['innerHTML'] ?? '' ) ) {
+							return true;
+						}
+					} else {
+						return true;
+					}
+				} elseif ( $has_visible_html( $block['innerHTML'] ?? '' ) ) {
+					return true;
+				}
+				if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+					if ( $blocks_have_content( $block['innerBlocks'] ) ) {
+						return true;
+					}
+				}
+			}
+			return false;
+		};
+
+		return $blocks_have_content( parse_blocks( $raw ) );
+	}
+
+	return $has_visible_html( $raw );
+}
+
 function theme_get_service_card_data( $post_id = 0 ) {
 	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
 

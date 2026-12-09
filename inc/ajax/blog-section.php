@@ -16,9 +16,18 @@ add_action('wp_ajax_nopriv_filter_blog_section', 'handle_blog_section_filter');
 
 function handle_blog_section_filter()
 {
-    $category = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : '';
-    $taxonomy = isset($_POST['taxonomy']) ? sanitize_text_field($_POST['taxonomy']) : 'blog_cat';
-    $post_type = isset($_POST['post_type']) ? sanitize_text_field($_POST['post_type']) : 'blog';
+    $allowed_post_types = ['blog', 'post'];
+    $allowed_taxonomies = ['blog_cat', 'category'];
+
+    $category = isset($_POST['category']) ? sanitize_text_field(wp_unslash((string) $_POST['category'])) : '';
+    $taxonomy = isset($_POST['taxonomy']) ? sanitize_key(wp_unslash((string) $_POST['taxonomy'])) : 'blog_cat';
+    if (!in_array($taxonomy, $allowed_taxonomies, true)) {
+        $taxonomy = 'blog_cat';
+    }
+    $post_type = isset($_POST['post_type']) ? sanitize_key(wp_unslash((string) $_POST['post_type'])) : 'blog';
+    if (!in_array($post_type, $allowed_post_types, true)) {
+        $post_type = 'blog';
+    }
     $posts_per_page = isset($_POST['posts_per_page']) ? intval($_POST['posts_per_page']) : 4;
 
     if ($posts_per_page < 1) {
@@ -29,6 +38,7 @@ function handle_blog_section_filter()
 
     $args = [
         'post_type'      => $post_type,
+        'post_status'    => 'publish',
         'posts_per_page' => $posts_per_page,
         'paged'          => 1,
         'orderby'        => 'date',

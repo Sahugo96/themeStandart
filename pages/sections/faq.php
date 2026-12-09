@@ -68,7 +68,7 @@ if ($teammate_id > 0) {
         <?php foreach ($items as $index => $item) : ?>
           <div class="faq__item<?= $index === 0 ? ' active' : ''; ?>" data-accordion-item>
             <button type="button" class="faq__item-top" data-accordion-btn aria-expanded="<?= $index === 0 ? 'true' : 'false'; ?>">
-              <p class="faq__item-title h4-16-20"><?= $item['quest'] ?? ''; ?></p>
+              <p class="faq__item-title h4-16-20"><?= $item['quest'] ?? $item['question'] ?? ''; ?></p>
 
               <svg class="faq__item-plus" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M9.99992 3.33398V16.6673M16.6666 10.0007L3.33325 10.0007" stroke-width="2" stroke-linecap="round" />
@@ -76,7 +76,7 @@ if ($teammate_id > 0) {
             </button>
 
             <div class="faq__item-body">
-              <div class="faq__item-inner reg-par-14-20"><?= $item['unswer'] ?? ''; ?></div>
+              <div class="faq__item-inner reg-par-14-20"><?= $item['unswer'] ?? $item['answer'] ?? ''; ?></div>
             </div>
           </div>
         <?php endforeach; ?>

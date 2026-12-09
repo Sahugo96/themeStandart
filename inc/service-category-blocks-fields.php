@@ -220,8 +220,8 @@ function theme_sc_category_blocks_config(): array {
 					'type'      => 'rows',
 					'label'     => 'Вопросы и ответы',
 					'subfields' => [
-						'question' => [ 'type' => 'text', 'label' => 'Вопрос' ],
-						'answer'   => [ 'type' => 'textarea', 'label' => 'Ответ (HTML)' ],
+						'quest'  => [ 'type' => 'text', 'label' => 'Вопрос' ],
+						'unswer' => [ 'type' => 'textarea', 'label' => 'Ответ (HTML)' ],
 					],
 				],
 			],
@@ -505,7 +505,8 @@ function theme_service_category_blocks_fields( $term ) {
 				<?php $first = true; ?>
 				<?php foreach ( $config as $slug => $block ) : ?>
 					<div class="theme-sc-panel<?php echo $first ? ' is-active' : ''; ?>" data-panel="<?php echo esc_attr( $slug ); ?>">
-						<?php theme_sc_render_block_fields( $slug, $block['fields'], $saved[ $slug ] ?? [] ); ?>
+						<input type="hidden" name="tolstenko_sc_present_blocks[]" value="<?php echo esc_attr( $slug ); ?>">
+						<?php theme_sc_render_block_fields( $slug, $block['fields'], theme_sc_normalize_block_saved( $slug, $saved[ $slug ] ?? [] ) ); ?>
 					</div>
 					<?php $first = false; ?>
 				<?php endforeach; ?>
@@ -666,6 +667,34 @@ function theme_sc_render_row( string $slug, string $key, string $index, array $s
 /**
  * Сохранение полей терма.
  */
+/**
+ * Нормализация сохранённых данных блока терма: переносит устаревшие ключи FAQ
+ * question/answer в quest/unswer, которые читает pages/sections/faq.php.
+ */
+function theme_sc_normalize_block_saved( string $slug, $block_data ): array {
+	if ( ! is_array( $block_data ) ) {
+		return [];
+	}
+
+	if ( $slug === 'faq' && ! empty( $block_data['items'] ) && is_array( $block_data['items'] ) ) {
+		foreach ( $block_data['items'] as $idx => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( ! isset( $row['quest'] ) && isset( $row['question'] ) ) {
+				$row['quest'] = $row['question'];
+			}
+			if ( ! isset( $row['unswer'] ) && isset( $row['answer'] ) ) {
+				$row['unswer'] = $row['answer'];
+			}
+			unset( $row['question'], $row['answer'] );
+			$block_data['items'][ $idx ] = $row;
+		}
+	}
+
+	return $block_data;
+}
+
 function theme_save_service_category_blocks_fields( $term_id ) {
 	if ( ! current_user_can( 'manage_categories' ) ) {
 		return;
@@ -674,12 +703,26 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 		return;
 	}
 
-	$raw    = isset( $_POST['tolstenko_sc_blocks'] ) ? wp_unslash( $_POST['tolstenko_sc_blocks'] ) : [];
-	$config = theme_sc_category_blocks_config();
-	$out    = [];
+	$raw      = isset( $_POST['tolstenko_sc_blocks'] ) && is_array( $_POST['tolstenko_sc_blocks'] ) ? wp_unslash( $_POST['tolstenko_sc_blocks'] ) : [];
+	$config   = theme_sc_category_blocks_config();
+	$existing = get_term_meta( $term_id, TOLSTENKO_SC_BLOCKS_META, true );
+	$out      = is_array( $existing ) ? $existing : [];
+
+	if ( isset( $_POST['tolstenko_sc_present_blocks'] ) && is_array( $_POST['tolstenko_sc_present_blocks'] ) ) {
+		$present_slugs = array_map( 'sanitize_key', wp_unslash( $_POST['tolstenko_sc_present_blocks'] ) );
+		$present_map   = array_flip( array_filter( $present_slugs ) );
+	} else {
+		$available   = theme_sc_get_service_page_block_slugs();
+		$fallback    = $available ? array_unique( array_merge( $available, array_keys( $raw ) ) ) : array_keys( $config );
+		$present_map = array_flip( $fallback );
+	}
 
 	foreach ( $config as $slug => $block ) {
-		$values = isset( $raw[ $slug ] ) && is_array( $raw[ $slug ] ) ? $raw[ $slug ] : [];
+		if ( ! isset( $present_map[ $slug ] ) ) {
+			continue;
+		}
+
+		$values    = isset( $raw[ $slug ] ) && is_array( $raw[ $slug ] ) ? $raw[ $slug ] : [];
 		$block_out = [];
 
 		foreach ( $block['fields'] as $key => $field ) {
@@ -730,6 +773,8 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 
 		if ( $block_out ) {
 			$out[ $slug ] = $block_out;
+		} else {
+			unset( $out[ $slug ] );
 		}
 	}
 
@@ -816,7 +861,9 @@ function theme_sc_merge_term_data( string $slug, array $data ): array {
 		return $data;
 	}
 
-	foreach ( $meta[ $slug ] as $key => $value ) {
+	$block_meta = theme_sc_normalize_block_saved( $slug, $meta[ $slug ] );
+
+	foreach ( $block_meta as $key => $value ) {
 		if ( is_array( $value ) ) {
 			if ( $value !== [] ) {
 				$data[ $key ] = $value;
