@@ -86,6 +86,32 @@ function tolstenko_field_template_editor( $content, $editor_id, $textarea_name )
 	);
 }
 
+/**
+ * Отчёт «Зарезервировать данные» после сохранения (schema.php перезаписаны).
+ */
+function tolstenko_block_defaults_snapshot_notice() {
+	$report = $GLOBALS['tolstenko_block_defaults_snapshot_report'] ?? null;
+	if ( ! is_array( $report ) ) {
+		return;
+	}
+	unset( $GLOBALS['tolstenko_block_defaults_snapshot_report'] );
+
+	$written = (array) ( $report['written'] ?? array() );
+	$failed  = (array) ( $report['failed'] ?? array() );
+
+	if ( $written ) {
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html(
+			'Зарезервировано: schema.php перезаписаны у секций: ' . implode( ', ', $written ) . '.'
+		) . '</p></div>';
+	}
+
+	if ( $failed ) {
+		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html(
+			'Не удалось записать schema.php у секций (проверьте права на файлы темы): ' . implode( ', ', $failed ) . '.'
+		) . '</p></div>';
+	}
+}
+
 function tolstenko_render_block_defaults_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -93,6 +119,7 @@ function tolstenko_render_block_defaults_admin_page() {
 	if ( isset( $_POST['tolstenko_block_defaults_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tolstenko_block_defaults_nonce'] ) ), 'tolstenko_block_defaults_save' ) ) {
 		tolstenko_save_block_defaults_from_request();
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Дефолты блоков сохранены.', 'tolstenko-theme' ) . '</p></div>';
+		tolstenko_block_defaults_snapshot_notice();
 	}
 
 	$settings_lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
@@ -169,8 +196,15 @@ function tolstenko_render_block_defaults_admin_page() {
 		</div><!-- .tolstenko-df-panels-source -->
 	</div>
 	<div class="actions">
-		<!-- <button type="submit" name="tolstenko_defaults_reset_all" value="1" class="button"><?php esc_html_e( 'Сбросить всё к заводским', 'tolstenko-theme' ); ?></button> -->
 	</div>
+	<?php if ( ! theme_settings_is_translation( $settings_lang ) ) : ?>
+	<p class="tolstenko-df-snapshot">
+		<label>
+			<input type="checkbox" name="tolstenko_defaults_snapshot" value="1">
+			<?php esc_html_e( 'Зарезервировать данные: перезаписать schema.php секций текущими значениями полей (новые заводские дефолты)', 'tolstenko-theme' ); ?>
+		</label>
+	</p>
+	<?php endif; ?>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
 	</div>
@@ -190,6 +224,7 @@ function tolstenko_render_contacts_defaults_admin_page() {
 	if ( isset( $_POST['tolstenko_block_defaults_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tolstenko_block_defaults_nonce'] ) ), 'tolstenko_block_defaults_save' ) ) {
 		tolstenko_save_block_defaults_from_request();
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Дефолты блоков контактов сохранены.', 'tolstenko-theme' ) . '</p></div>';
+		tolstenko_block_defaults_snapshot_notice();
 	}
 
 	$settings_lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
@@ -256,6 +291,14 @@ function tolstenko_render_contacts_defaults_admin_page() {
 	</div>
 	<div class="actions">
 	</div>
+	<?php if ( ! theme_settings_is_translation( $settings_lang ) ) : ?>
+	<p class="tolstenko-df-snapshot">
+		<label>
+			<input type="checkbox" name="tolstenko_defaults_snapshot" value="1">
+			<?php esc_html_e( 'Зарезервировать данные: перезаписать schema.php секций текущими значениями полей (новые заводские дефолты)', 'tolstenko-theme' ); ?>
+		</label>
+	</p>
+	<?php endif; ?>
 	<?php submit_button( __( 'Сохранить дефолты', 'tolstenko-theme' ) ); ?>
 	<script src="<?php echo esc_url( tolstenko_block_defaults_asset_url( 'assets/js/admin/block-defaults.js' ) ); ?>"></script>
 </div>

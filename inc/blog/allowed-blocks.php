@@ -352,6 +352,11 @@ function tolstenko_render_blog_content_defaults_admin_page() {
 		return;
 	}
 
+	// Страница правит заводские дефолты основного языка (вкладок языков нет,
+	// save пишет в общую опцию): показываем именно основной язык, чтобы
+	// сохранялось то, что видно, независимо от языка интерфейса Polylang.
+	theme_settings_set_lang( theme_settings_default_lang() );
+
 	if (
 		isset( $_POST['tolstenko_blog_blocks_nonce'] )
 		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tolstenko_blog_blocks_nonce'] ) ), 'tolstenko_blog_content_defaults_save' )
