@@ -20,6 +20,19 @@ function disable_wp_emojicons() {
 }
 add_action('init', 'disable_wp_emojicons');
 
+function my_custom_masks_form_fields() {
+    ?>
+    <script type="text/javascript">
+        jQuery(document).ready(function ($) {
+            // Применяем маску к полю с классом 'phone-mask'
+            // Символ '0' обозначает обязательную цифру
+            $('input.phone-mask').mff_mask('+7 (000) 000-00-00');
+        });
+    </script>
+    <?php
+}
+add_action('wp_footer', 'my_custom_masks_form_fields', 111);
+
 // Отключение ненужных стилей и добавление пользовательских
 function theme_enqueue_scripts() {
     // Удаление ненужных стилей

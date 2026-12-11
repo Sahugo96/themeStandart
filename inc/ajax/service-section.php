@@ -4,16 +4,29 @@ defined('ABSPATH') || exit;
 
 function theme_get_services_slider_query_args(array $params): array
 {
+    $allowed_post_types = ['service'];
+    $allowed_taxonomies = ['service_cat'];
+
     $category = isset($params['category']) ? sanitize_text_field((string) $params['category']) : '';
-    $taxonomy = isset($params['taxonomy']) ? sanitize_text_field((string) $params['taxonomy']) : 'service_cat';
-    $post_type = isset($params['post_type']) ? sanitize_text_field((string) $params['post_type']) : 'service';
+    $taxonomy = isset($params['taxonomy']) ? sanitize_key((string) $params['taxonomy']) : 'service_cat';
+    if (!in_array($taxonomy, $allowed_taxonomies, true)) {
+        $taxonomy = 'service_cat';
+    }
+    $post_type = isset($params['post_type']) ? sanitize_key((string) $params['post_type']) : 'service';
+    if (!in_array($post_type, $allowed_post_types, true)) {
+        $post_type = 'service';
+    }
     $posts_per_page = isset($params['posts_per_page']) ? (int) $params['posts_per_page'] : -1;
+    if ($posts_per_page !== -1) {
+        $posts_per_page = max(1, min(48, $posts_per_page));
+    }
     $post_ids = isset($params['post_ids']) ? (array) $params['post_ids'] : [];
 
     $post_ids = array_values(array_filter(array_map('intval', $post_ids)));
 
     $args = [
         'post_type'      => $post_type,
+        'post_status'    => 'publish',
         'posts_per_page' => $posts_per_page,
         'paged'          => 1,
     ];
@@ -82,7 +95,10 @@ function handle_service_section_filter()
         }
     }
 
-    $taxonomy = isset($_POST['taxonomy']) ? sanitize_text_field(wp_unslash($_POST['taxonomy'])) : 'service_cat';
+    $taxonomy = isset($_POST['taxonomy']) ? sanitize_key(wp_unslash($_POST['taxonomy'])) : 'service_cat';
+    if ($taxonomy !== 'service_cat') {
+        $taxonomy = 'service_cat';
+    }
     $category = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
 
     $query_args = theme_get_services_slider_query_args([

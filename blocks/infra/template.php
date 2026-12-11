@@ -11,3 +11,4 @@ set_query_var('infra_data', theme_sc_merge_term_data('infra', [
 ]));
 
 get_template_part('pages/sections/infra');
+set_query_var('infra_data', []);

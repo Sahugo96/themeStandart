@@ -11,3 +11,4 @@ set_query_var('about_data', theme_sc_merge_term_data('about', [
 ]));
 
 get_template_part('pages/sections/about');
+set_query_var('about_data', []);

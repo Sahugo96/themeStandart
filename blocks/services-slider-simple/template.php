@@ -13,3 +13,4 @@ set_query_var('services_slider_simple_data', theme_sc_merge_term_data('services-
 get_template_part('pages/sections/service-section-simple', null, [
     'section_id' => 'service_slider_simple_' . wp_unique_id(),
 ]);
+set_query_var('services_slider_simple_data', []);

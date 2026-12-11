@@ -14,24 +14,10 @@ $selected_category = isset($args['selected_category'])
   ? $args['selected_category']
   : (isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '');
 
-// Проверяем ИМЕННО то, что выводит the_content() для поста карточки.
-$has_content = false;
-$service_post = get_post($post_id);
-if ($service_post instanceof WP_Post) {
-    global $post;
-    $__saved_post = $post;
-    $post = $service_post;
-    setup_postdata($post);
-
-    ob_start();
-    the_content();
-    $__rendered = ob_get_clean();
-
-    wp_reset_postdata();
-    $post = $__saved_post;
-
-    $has_content = trim($__rendered) !== '';
-}
+// Проверяем наличие контента без рендера the_content() (без рекурсии и порчи глобального $post).
+$has_content = function_exists('theme_service_post_has_content')
+    ? theme_service_post_has_content($post_id)
+    : (trim((string) get_post_field('post_content', $post_id)) !== '');
 ?>
 <article class="service-section__item service-card fade-in-element splide__slide">
   <?php if (has_post_thumbnail()) : ?>

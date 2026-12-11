@@ -26,12 +26,10 @@
       "type": "number"
     },
     "showFilter": {
-      "type": "boolean",
-      "default": true
+      "type": "boolean"
     },
     "showAuthor": {
-      "type": "boolean",
-      "default": true
+      "type": "boolean"
     }
   },
   "render": "file:./template.php"

@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function theme_get_primary_term_taxonomies() {
 	return array(
 		'service' => 'service_cat',
+		'blog'    => 'blog_cat',
 	);
 }
 

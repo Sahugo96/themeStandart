@@ -77,12 +77,3 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 			</div>
 		</div>
-
-		<?php $lp_blog_posts = tolstenko_get_posts_for_select( 'blog' ); ?>
-		<?php $mh = $all['main_hero'] ?? array(); ?>
-		<?php $mh_img_id = isset( $mh['image'] ) ? (int) $mh['image'] : 0; ?>
-		<?php $mh_img_url = $mh_img_id ? wp_get_attachment_image_url( $mh_img_id, 'medium' ) : ''; ?>
-		<?php $mh_present_id = isset( $mh['present_image'] ) ? (int) $mh['present_image'] : 0; ?>
-		<?php $mh_present_url = $mh_present_id ? wp_get_attachment_image_url( $mh_present_id, 'medium' ) : ''; ?>
-
-		

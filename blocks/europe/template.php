@@ -14,3 +14,4 @@ set_query_var('europe_data', theme_sc_merge_term_data('europe', [
 ]));
 
 get_template_part('pages/sections/europe');
+set_query_var('europe_data', []);

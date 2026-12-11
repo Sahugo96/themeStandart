@@ -16,3 +16,4 @@ set_query_var('blog_section_data', theme_sc_merge_term_data('blog-section', [
 ]));
 
 get_template_part('pages/sections/blog-section');
+set_query_var('blog_section_data', []);

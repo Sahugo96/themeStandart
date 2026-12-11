@@ -67,6 +67,7 @@ if ($title === '' && $text === '' && $items_html === '') {
 	data-post-ids="<?= esc_attr(implode(',', $post_ids)); ?>"
 	data-btn-text="<?= esc_attr($btn_text); ?>"
 	data-lang="<?= esc_attr(theme_current_lang()); ?>"
+	data-rest-url="<?= esc_attr(rest_url('theme/v1/blog-section')); ?>"
 >
 	<div class="container">
 		<div class="blog-section__top section-top">

@@ -17,5 +17,6 @@ $blog_related_data = theme_get_blog_related_data([
 
 set_query_var('blog_related_data', $blog_related_data);
 get_template_part('pages/sections/blog-section-related');
+set_query_var('blog_related_data', []);
 
 wp_reset_postdata();

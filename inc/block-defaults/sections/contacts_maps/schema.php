@@ -3,17 +3,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * «Карты» (contacts_maps): адреса-вкладки, у каждого — карта (iframe Яндекс/Google/OSM
- * или ссылка на такую карту). Перенесено из tolstenko.marketing (contacts_maps).
- */
-return array(
-	'badge' => 'Как добраться',
-	'title' => 'Мы <span>на карте</span>',
-	'items' => array(
-		array(
-			'address' => 'Дубай',
-			'map'     => '',
-		),
-	),
+// Заводские дефолты секции. Перезаписано «Зарезервировать данные»
+// из формы настроек (09.12.2026 17:32).
+return array (
+  'badge' => 'Как добраться',
+  'title' => 'Мы <span>на карте</span>',
+  'items' => 
+  array (
+    0 => 
+    array (
+      'address' => 'Дубай',
+      'map' => '',
+    ),
+  ),
 );

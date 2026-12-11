@@ -36,6 +36,32 @@ function tolstenko_blog_comment_mail_claim( $post_id, $key ) {
 }
 
 /**
+ * Снять отметку об отправке, если wp_mail() вернул false (чтобы повторная отправка осталась возможной).
+ *
+ * @param int    $post_id Article ID.
+ * @param string $key     published:<id> | reply:<id>.
+ */
+function tolstenko_blog_comment_mail_unclaim( $post_id, $key ) {
+	$sent = get_post_meta( $post_id, 'blog_comments_notified', true );
+	if ( ! is_array( $sent ) ) {
+		return;
+	}
+
+	$updated = array_values(
+		array_filter(
+			$sent,
+			static function ( $item ) use ( $key ) {
+				return $item !== $key;
+			}
+		)
+	);
+
+	if ( count( $updated ) !== count( $sent ) ) {
+		update_post_meta( $post_id, 'blog_comments_notified', $updated );
+	}
+}
+
+/**
  * HTML письма: заголовок, абзацы, цитата комментария и кнопка-ссылка.
  *
  * @param string   $heading Heading.
@@ -120,8 +146,9 @@ function tolstenko_blog_comment_url( $post_id, $comment_id ) {
  * @return bool Отправлено.
  */
 function tolstenko_blog_comment_mail_published( $post_id, array $comment, $comment_id ) {
-	$email = tolstenko_blog_comment_sanitize_email( $comment['email'] ?? '' );
-	if ( $email === '' || ! tolstenko_blog_comment_mail_claim( $post_id, 'published:' . $comment_id ) ) {
+	$email     = tolstenko_blog_comment_sanitize_email( $comment['email'] ?? '' );
+	$claim_key = 'published:' . $comment_id;
+	if ( $email === '' || ! tolstenko_blog_comment_mail_claim( $post_id, $claim_key ) ) {
 		return false;
 	}
 
@@ -139,7 +166,12 @@ function tolstenko_blog_comment_mail_published( $post_id, array $comment, $comme
 		tolstenko_blog_comment_url( $post_id, $comment_id )
 	);
 
-	return tolstenko_blog_comment_mail_send( $email, __( 'Ваш комментарий опубликован', 'tolstenko-theme' ), $html );
+	$ok = (bool) tolstenko_blog_comment_mail_send( $email, __( 'Ваш комментарий опубликован', 'tolstenko-theme' ), $html );
+	if ( ! $ok ) {
+		tolstenko_blog_comment_mail_unclaim( $post_id, $claim_key );
+	}
+
+	return $ok;
 }
 
 /**
@@ -159,7 +191,8 @@ function tolstenko_blog_comment_mail_reply( $post_id, array $parent, array $repl
 	if ( $to === '' || ( $reply_email !== '' && strcasecmp( $to, $reply_email ) === 0 ) ) {
 		return false;
 	}
-	if ( ! tolstenko_blog_comment_mail_claim( $post_id, 'reply:' . $reply_id ) ) {
+	$claim_key = 'reply:' . $reply_id;
+	if ( ! tolstenko_blog_comment_mail_claim( $post_id, $claim_key ) ) {
 		return false;
 	}
 
@@ -182,7 +215,12 @@ function tolstenko_blog_comment_mail_reply( $post_id, array $parent, array $repl
 		tolstenko_blog_comment_url( $post_id, $reply_id )
 	);
 
-	return tolstenko_blog_comment_mail_send( $to, __( 'Новый ответ на ваш комментарий', 'tolstenko-theme' ), $html );
+	$ok = (bool) tolstenko_blog_comment_mail_send( $to, __( 'Новый ответ на ваш комментарий', 'tolstenko-theme' ), $html );
+	if ( ! $ok ) {
+		tolstenko_blog_comment_mail_unclaim( $post_id, $claim_key );
+	}
+
+	return $ok;
 }
 
 /**

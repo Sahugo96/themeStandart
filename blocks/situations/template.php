@@ -9,3 +9,4 @@ set_query_var('situations_data', theme_sc_merge_term_data('situations', [
 ]));
 
 get_template_part('pages/sections/situations');
+set_query_var('situations_data', []);

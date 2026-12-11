@@ -12,3 +12,4 @@ set_query_var('consult_data', theme_sc_merge_term_data('consult', [
 ]));
 
 get_template_part('pages/sections/consult');
+set_query_var('consult_data', []);

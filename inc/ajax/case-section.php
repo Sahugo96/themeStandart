@@ -10,10 +10,22 @@ defined('ABSPATH') || exit;
 
 function theme_get_cases_query_args(array $params): array
 {
+    $allowed_post_types = ['case'];
+    $allowed_taxonomies = ['case_cat'];
+
     $category = isset($params['category']) ? sanitize_text_field((string) $params['category']) : '';
-    $taxonomy = isset($params['taxonomy']) ? sanitize_text_field((string) $params['taxonomy']) : 'case_cat';
-    $post_type = isset($params['post_type']) ? sanitize_text_field((string) $params['post_type']) : 'case';
+    $taxonomy = isset($params['taxonomy']) ? sanitize_key((string) $params['taxonomy']) : 'case_cat';
+    if (!in_array($taxonomy, $allowed_taxonomies, true)) {
+        $taxonomy = 'case_cat';
+    }
+    $post_type = isset($params['post_type']) ? sanitize_key((string) $params['post_type']) : 'case';
+    if (!in_array($post_type, $allowed_post_types, true)) {
+        $post_type = 'case';
+    }
     $posts_per_page = isset($params['posts_per_page']) ? (int) $params['posts_per_page'] : -1;
+    if ($posts_per_page !== -1) {
+        $posts_per_page = max(1, min(48, $posts_per_page));
+    }
     $post_ids = isset($params['post_ids']) ? (array) $params['post_ids'] : [];
 
     $post_ids = array_values(array_filter(array_map('intval', $post_ids)));

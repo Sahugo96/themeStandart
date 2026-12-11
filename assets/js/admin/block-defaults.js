@@ -37,61 +37,77 @@
 		var source = root.querySelector('.tolstenko-df-panels-source');
 		if (source) source.remove();
 
-		// Функция переиндексации элементов репитера
+		function escapeRegExp(str) {
+			return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		}
+
+		function directRepeaterItems(listEl) {
+			if (!listEl || !listEl.children) return [];
+			return Array.prototype.filter.call(listEl.children, function(el){
+				return el.matches && el.matches('[data-repeater-item]');
+			});
+		}
+
+		function detectRepeaterPrefix(listEl, sampleItem) {
+			if (listEl) {
+				var attrPrefix = listEl.getAttribute('data-name-prefix');
+				if (attrPrefix) return attrPrefix;
+			}
+			if (sampleItem) {
+				var nameInputs = sampleItem.querySelectorAll('[name]');
+				for (var i = 0; i < nameInputs.length; i++) {
+					var n = nameInputs[i].getAttribute('name') || '';
+					var m = n.match(/^(tolstenko_block_defaults(?:\[[^\]]+\])+?)\[\d+\](?:\[|$)/);
+					if (m) return m[1];
+				}
+			}
+			return '';
+		}
+
+		// Функция переиндексации элементов репитера (только прямых потомков, с учётом вложенных data-name-prefix)
 		function reindexRepeater(listEl, namePrefix) {
-			var items = listEl.querySelectorAll('[data-repeater-item]');
+			if (!listEl || !namePrefix) return;
+			var items = directRepeaterItems(listEl);
+			var regex = new RegExp('^' + escapeRegExp(namePrefix) + '\\[\\d+\\]');
 			items.forEach(function(item, idx){
-				var inputs = item.querySelectorAll('[name]');
-				inputs.forEach(function(input){
+				var replacement = namePrefix + '[' + idx + ']';
+				item.querySelectorAll('[name]').forEach(function(input){
 					var name = input.getAttribute('name');
-					var regex = new RegExp('\\' + namePrefix + '\\[\\d+\\]');
-					if (regex.test(name)) {
-						input.setAttribute('name', name.replace(regex, namePrefix + '[' + idx + ']'));
+					if (name && regex.test(name)) {
+						input.setAttribute('name', name.replace(regex, replacement));
 					}
 				});
-				// Обновляем data-атрибуты для кнопок перемещения
-				var upBtn = item.querySelector('[data-move-up]');
-				var downBtn = item.querySelector('[data-move-down]');
-				if (upBtn) upBtn.dataset.index = idx;
-				if (downBtn) downBtn.dataset.index = idx;
+				item.querySelectorAll('[data-name-prefix]').forEach(function(nestedList){
+					var nestedPrefix = nestedList.getAttribute('data-name-prefix');
+					if (nestedPrefix && regex.test(nestedPrefix)) {
+						nestedList.setAttribute('data-name-prefix', nestedPrefix.replace(regex, replacement));
+					}
+				});
+				// Обновляем data-атрибуты только для собственных кнопок перемещения элемента
+				item.querySelectorAll('[data-move-up], [data-move-down]').forEach(function(btn){
+					if (btn.closest('[data-repeater-item]') === item) {
+						btn.dataset.index = idx;
+					}
+				});
 			});
 		}
 
 		// Функция перемещения элемента
 		function moveItem(item, direction) {
 			var list = item.parentElement;
-			var items = list.querySelectorAll('[data-repeater-item]');
-			var index = Array.from(items).indexOf(item);
+			var items = directRepeaterItems(list);
+			var index = items.indexOf(item);
 			var newIndex = index + direction;
-			if (newIndex < 0 || newIndex >= items.length) return;
-			
-			var namePrefix = '';
-			var nameInputs = item.querySelectorAll('[name]');
-			if (nameInputs.length > 0) {
-				var name = nameInputs[0].getAttribute('name');
-				var match = name.match(/^([^\[]+\[[^\]]+\])\[/);
-				if (match) namePrefix = match[1];
-			}
-			if (!namePrefix) {
-				// Пробуем найти через data-repeater-list
-				var listKey = list.getAttribute('data-repeater-list');
-				if (listKey) {
-					var panel = list.closest('.tolstenko-df-panel');
-					if (panel) {
-						var panelKey = panel.getAttribute('data-panel');
-						if (panelKey) {
-							namePrefix = panelKey + '[' + listKey.replace(/-list$/, '') + ']';
-						}
-					}
-				}
-			}
-			
+			if (index < 0 || newIndex < 0 || newIndex >= items.length) return;
+
+			var namePrefix = detectRepeaterPrefix(list, item);
+
 			if (newIndex > index) {
-				item.parentElement.insertBefore(item, items[newIndex + 1] || null);
+				list.insertBefore(item, items[newIndex + 1] || null);
 			} else {
-				item.parentElement.insertBefore(item, items[newIndex]);
+				list.insertBefore(item, items[newIndex]);
 			}
-			
+
 			if (namePrefix) {
 				reindexRepeater(list, namePrefix);
 			}
@@ -123,7 +139,12 @@
 				if (area && area.id && window.wp && wp.editor && typeof wp.editor.remove === 'function') {
 					try { wp.editor.remove(area.id); } catch (err) {}
 				}
+				var parentList = item.parentElement;
+				var removePrefix = detectRepeaterPrefix(parentList, item);
 				item.remove();
+				if (parentList && removePrefix) {
+					reindexRepeater(parentList, removePrefix);
+				}
 				return;
 			}
 			var addBtn = target.closest && target.closest('[data-add-item]');
@@ -175,7 +196,9 @@
 				} else if (key === 'banks-items-list') {
 					html = '<div class="repeater-item" data-repeater-item><div class="cols"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][title]" placeholder="Заголовок карточки"><input type="hidden" class="tolstenko-defaults-icon-id" name="tolstenko_block_defaults[banks][items][' + idx + '][logo]" value="0"><button type="button" class="button tolstenko-defaults-pick-icon">Логотип</button><button type="button" class="button move-btn" data-move-up title="Вверх">↑</button><button type="button" class="button move-btn" data-move-down title="Вниз">↓</button><button type="button" class="button" data-remove-item>Удалить</button></div><div class="icon-preview" style="margin-top:8px;"></div><div class="row"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][type_text]" style="width:100%" placeholder="Тип счёта"></div><div class="cols"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][fact_1_label]" placeholder="Факт 1 — подпись"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][fact_1_value]" placeholder="Факт 1 — значение"></div><div class="cols"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][fact_2_label]" placeholder="Факт 2 — подпись"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][fact_2_value]" placeholder="Факт 2 — значение"></div><div class="cols"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][link_text]" placeholder="Кнопка"><input type="text" name="tolstenko_block_defaults[banks][items][' + idx + '][link_url]" placeholder="Ссылка кнопки"></div></div>';
 } else if (key === 'flagship-cards-list') {
-					html = '<div class="repeater-item" data-repeater-item><div class="cols"><input type="text" name="tolstenko_block_defaults[flagship][cards][' + idx + '][country]" placeholder="Страна"><input type="hidden" class="tolstenko-defaults-icon-id" name="tolstenko_block_defaults[flagship][cards][' + idx + '][flag]" value="0"><button type="button" class="button tolstenko-defaults-pick-icon">Флаг</button><button type="button" class="button move-btn" data-move-up title="Вверх">↑</button><button type="button" class="button move-btn" data-move-down title="Вниз">↓</button><button type="button" class="button" data-remove-item>Удалить</button></div><div class="icon-preview" style="margin-top:8px;"></div><div class="cols"><input type="text" name="tolstenko_block_defaults[flagship][cards][' + idx + '][price]" placeholder="Цена (HTML)"><input type="text" name="tolstenko_block_defaults[flagship][cards][' + idx + '][title]" placeholder="Название программы"></div><div class="row"><textarea name="tolstenko_block_defaults[flagship][cards][' + idx + '][text]" rows="3" placeholder="Описание (HTML)"></textarea></div><div class="row"><textarea name="tolstenko_block_defaults[flagship][cards][' + idx + '][facts]" rows="3" placeholder="Факты (по одному в строке: «Подпись: значение»)"></textarea></div><div class="cols"><input type="text" name="tolstenko_block_defaults[flagship][cards][' + idx + '][btn_text]" placeholder="Кнопка"><input type="text" name="tolstenko_block_defaults[flagship][cards][' + idx + '][btn_url]" placeholder="Ссылка кнопки"></div></div>';
+					var ck = Date.now() + idx;
+					var cp = 'tolstenko_block_defaults[flagship][cards][' + ck + ']';
+					html = '<div class="repeater-item" data-repeater-item><div class="cols"><input type="text" name="' + cp + '[country]" placeholder="Страна"><input type="hidden" class="tolstenko-defaults-icon-id" name="' + cp + '[flag]" value="0"><button type="button" class="button tolstenko-defaults-pick-icon">Флаг</button><button type="button" class="button move-btn" data-move-up title="Вверх">↑</button><button type="button" class="button move-btn" data-move-down title="Вниз">↓</button><button type="button" class="button" data-remove-item>Удалить</button></div><div class="icon-preview" style="margin-top:8px;"></div><div class="cols"><input type="text" name="' + cp + '[price]" placeholder="Цена (HTML)"><input type="text" name="' + cp + '[title]" placeholder="Название программы"></div><div class="row"><textarea name="' + cp + '[text]" rows="3" placeholder="Описание (HTML)"></textarea></div><div class="row"><div class="muted">Факты (иконка + параметр + значение)</div></div><div data-repeater-list="flagship-facts-list" data-name-prefix="' + cp + '[facts]"></div><div class="actions"><button type="button" class="button" data-add-item="flagship-facts-list">Добавить факт</button></div><div class="cols"><input type="text" name="' + cp + '[btn_text]" placeholder="Кнопка"><input type="text" name="' + cp + '[btn_url]" placeholder="Ссылка кнопки"></div></div>';
 				} else if (key === 'flagship-links-list') {
 					html = '<div class="repeater-item" data-repeater-item><div class="cols"><input type="hidden" class="tolstenko-defaults-icon-id" name="tolstenko_block_defaults[flagship][links][' + idx + '][icon]" value="0"><button type="button" class="button tolstenko-defaults-pick-icon">Иконка</button><input type="text" name="tolstenko_block_defaults[flagship][links][' + idx + '][url]" placeholder="Ссылка (https://wa.me/…, https://t.me/…)" style="flex:1"><button type="button" class="button move-btn" data-move-up title="Вверх">↑</button><button type="button" class="button move-btn" data-move-down title="Вниз">↓</button><button type="button" class="button" data-remove-item>Удалить</button></div><div class="icon-preview" style="margin-top:8px;"></div></div>';
 				} else if (key === 'flagship-rows-list') {
@@ -300,11 +323,87 @@
 		var initial = root.querySelector('.tolstenko-df-tab.active') || root.querySelector('.tolstenko-df-tab');
 		activateTab(initial);
 
+		function assignBracketPath(target, keys, value) {
+			var cur = target;
+			for (var i = 0; i < keys.length; i++) {
+				var k = keys[i];
+				var isLast = (i === keys.length - 1);
+				var nextKey = isLast ? null : keys[i + 1];
+				if (isLast) {
+					if (k === '') {
+						if (Array.isArray(cur)) cur.push(value);
+					} else {
+						cur[k] = value;
+					}
+				} else {
+					if (k === '') {
+						var nextContainer = (nextKey === '') ? [] : {};
+						cur.push(nextContainer);
+						cur = nextContainer;
+					} else {
+						if (cur[k] === undefined || cur[k] === null || typeof cur[k] !== 'object') {
+							cur[k] = (nextKey === '') ? [] : {};
+						} else if (nextKey === '' && !Array.isArray(cur[k])) {
+							cur[k] = [];
+						}
+						cur = cur[k];
+					}
+				}
+			}
+		}
+
+		function serializeBlockDefaultsForm(form) {
+			var payload = {};
+			var serializedEls = [];
+			var elements = form.elements || [];
+			for (var i = 0; i < elements.length; i++) {
+				var el = elements[i];
+				if (!el || el.disabled || !el.name) continue;
+				if (el.name.indexOf('tolstenko_block_defaults[') !== 0) continue;
+				var tag = (el.tagName || '').toLowerCase();
+				var type = (el.type || '').toLowerCase();
+				if (tag === 'button' || type === 'submit' || type === 'button' || type === 'reset' || type === 'file') continue;
+				serializedEls.push(el);
+				if ((type === 'checkbox' || type === 'radio') && !el.checked) continue;
+
+				var rest = el.name.slice('tolstenko_block_defaults'.length);
+				var keys = [];
+				var re = /\[([^\]]*)\]/g;
+				var m;
+				while ((m = re.exec(rest)) !== null) {
+					keys.push(m[1]);
+				}
+				if (!keys.length) continue;
+
+				if (tag === 'select' && el.multiple) {
+					for (var o = 0; o < el.options.length; o++) {
+						if (el.options[o].selected) {
+							assignBracketPath(payload, keys, el.options[o].value);
+						}
+					}
+				} else {
+					assignBracketPath(payload, keys, el.value);
+				}
+			}
+			return { payload: payload, elements: serializedEls };
+		}
+
 		var defaultsForm = root.closest('form');
 		if (defaultsForm) {
 			defaultsForm.addEventListener('submit', function(){
 				if (typeof tinymce !== 'undefined' && typeof tinymce.triggerSave === 'function') {
 					tinymce.triggerSave();
+				}
+				var jsonInput = defaultsForm.querySelector('input[name="tolstenko_block_defaults_json"]');
+				if (jsonInput) {
+					try {
+						var res = serializeBlockDefaultsForm(defaultsForm);
+						jsonInput.value = JSON.stringify(res.payload);
+						// Отключаем отдельные поля перед отправкой, чтобы обойти PHP max_input_vars
+						res.elements.forEach(function(el){ el.disabled = true; });
+					} catch (err) {
+						jsonInput.value = '';
+					}
 				}
 			});
 		}

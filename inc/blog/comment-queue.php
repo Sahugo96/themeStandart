@@ -322,7 +322,7 @@ function tolstenko_comment_queue_capture_cf7( $contact_form ) {
 		return;
 	}
 
-	$now   = current_time( 'timestamp' );
+	$now   = time();
 	$title = $name !== '' ? $name : __( 'Без имени', 'tolstenko-theme' );
 	$title = wp_strip_all_tags( $title );
 	if ( function_exists( 'mb_substr' ) ) {
@@ -652,65 +652,94 @@ function tolstenko_comment_queue_approve( $queue_id ) {
 		return new WP_Error( 'target', __( 'Некорректная целевая статья.', 'tolstenko-theme' ) );
 	}
 
-	$item = array(
-		'photo' => (int) get_post_meta( $queue_id, '_tolstenko_cmt_photo', true ),
-		'name'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_name', true ),
-		'email' => (string) get_post_meta( $queue_id, '_tolstenko_cmt_email', true ),
-		'date'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_date', true ),
-		'time'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_time', true ),
-		'text'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_text', true ),
-	);
+	$approve_work = static function () use ( $queue_id, $target ) {
+		if ( function_exists( 'wp_cache_delete' ) ) {
+			wp_cache_delete( $queue_id, 'post_meta' );
+		}
 
-	$parent_id = (string) get_post_meta( $queue_id, '_tolstenko_cmt_parent', true );
-	if ( function_exists( 'tolstenko_blog_comment_normalize_id' ) ) {
-		$parent_id = tolstenko_blog_comment_normalize_id( $parent_id );
+		if ( (int) get_post_meta( $queue_id, '_tolstenko_published', true ) === 1 ) {
+			return new WP_Error( 'already', __( 'Комментарий уже опубликован.', 'tolstenko-theme' ) );
+		}
+
+		$item = array(
+			'photo' => (int) get_post_meta( $queue_id, '_tolstenko_cmt_photo', true ),
+			'name'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_name', true ),
+			'email' => (string) get_post_meta( $queue_id, '_tolstenko_cmt_email', true ),
+			'date'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_date', true ),
+			'time'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_time', true ),
+			'text'  => (string) get_post_meta( $queue_id, '_tolstenko_cmt_text', true ),
+		);
+
+		$parent_id = (string) get_post_meta( $queue_id, '_tolstenko_cmt_parent', true );
+		if ( function_exists( 'tolstenko_blog_comment_normalize_id' ) ) {
+			$parent_id = tolstenko_blog_comment_normalize_id( $parent_id );
+		} else {
+			$parent_id = '';
+		}
+
+		if ( $parent_id !== '' ) {
+			if ( function_exists( 'tolstenko_blog_ensure_post_comment_ids' ) ) {
+				tolstenko_blog_ensure_post_comment_ids( $target );
+			}
+			$parent_row = function_exists( 'tolstenko_blog_get_comment' )
+				? tolstenko_blog_get_comment( $target, $parent_id )
+				: null;
+			if ( ! is_array( $parent_row ) ) {
+				return new WP_Error(
+					'parent',
+					__( 'Родительский комментарий не найден. Отметьте «Опубликовать как корневой», нажмите «Обновить», затем снова «Одобрить».', 'tolstenko-theme' )
+				);
+			}
+			$comments_now = get_post_meta( $target, 'blog_comments', true );
+			$found_parent = ( is_array( $comments_now ) && function_exists( 'tolstenko_blog_find_comment' ) )
+				? tolstenko_blog_find_comment( $comments_now, $parent_id )
+				: null;
+			if ( $found_parent && (int) ( $found_parent['depth'] ?? 0 ) >= 2 ) {
+				return new WP_Error(
+					'parent_depth',
+					__( 'На ответы второго уровня отвечать нельзя. Отметьте «Опубликовать как корневой» или выберите другой комментарий.', 'tolstenko-theme' )
+				);
+			}
+		}
+
+		$appended = function_exists( 'tolstenko_append_blog_comment' )
+			? tolstenko_append_blog_comment( $target, $item, $parent_id )
+			: false;
+		if ( ! $appended ) {
+			return new WP_Error( 'append', __( 'Не удалось добавить комментарий в статью (пустое имя/текст?).', 'tolstenko-theme' ) );
+		}
+
+		$new_id = is_string( $appended ) ? $appended : '';
+
+		update_post_meta( $queue_id, '_tolstenko_published', 1 );
+		wp_update_post(
+			array(
+				'ID'          => $queue_id,
+				'post_status' => 'private',
+			)
+		);
+
+		return array(
+			'parent_id' => $parent_id,
+			'new_id'    => $new_id,
+		);
+	};
+
+	if ( function_exists( 'tolstenko_blog_with_post_lock' ) ) {
+		$locked_run = tolstenko_blog_with_post_lock( $target, $approve_work );
+		if ( empty( $locked_run['locked'] ) ) {
+			return new WP_Error( 'locked', __( 'Комментарии статьи сейчас обновляются, попробуйте одобрить ещё раз.', 'tolstenko-theme' ) );
+		}
+		$outcome = $locked_run['result'];
 	} else {
-		$parent_id = '';
+		$outcome = $approve_work();
 	}
 
-	if ( $parent_id !== '' ) {
-		if ( function_exists( 'tolstenko_blog_ensure_post_comment_ids' ) ) {
-			tolstenko_blog_ensure_post_comment_ids( $target );
-		}
-		$parent_row = function_exists( 'tolstenko_blog_get_comment' )
-			? tolstenko_blog_get_comment( $target, $parent_id )
-			: null;
-		if ( ! is_array( $parent_row ) ) {
-			return new WP_Error(
-				'parent',
-				__( 'Родительский комментарий не найден. Отметьте «Опубликовать как корневой», нажмите «Обновить», затем снова «Одобрить».', 'tolstenko-theme' )
-			);
-		}
-		$comments_now = get_post_meta( $target, 'blog_comments', true );
-		$found_parent = ( is_array( $comments_now ) && function_exists( 'tolstenko_blog_find_comment' ) )
-			? tolstenko_blog_find_comment( $comments_now, $parent_id )
-			: null;
-		if ( $found_parent && (int) ( $found_parent['depth'] ?? 0 ) >= 2 ) {
-			return new WP_Error(
-				'parent_depth',
-				__( 'На ответы второго уровня отвечать нельзя. Отметьте «Опубликовать как корневой» или выберите другой комментарий.', 'tolstenko-theme' )
-			);
-		}
+	if ( is_wp_error( $outcome ) ) {
+		return $outcome;
 	}
 
-	$appended = function_exists( 'tolstenko_append_blog_comment' )
-		? tolstenko_append_blog_comment( $target, $item, $parent_id )
-		: false;
-	if ( ! $appended ) {
-		return new WP_Error( 'append', __( 'Не удалось добавить комментарий в статью (пустое имя/текст?).', 'tolstenko-theme' ) );
-	}
-
-	$new_id = is_string( $appended ) ? $appended : '';
-
-	update_post_meta( $queue_id, '_tolstenko_published', 1 );
-	wp_update_post(
-		array(
-			'ID'          => $queue_id,
-			'post_status' => 'private',
-		)
-	);
-
-	tolstenko_comment_queue_notify_on_approve( $queue_id, $target, $parent_id, $new_id );
+	tolstenko_comment_queue_notify_on_approve( $queue_id, $target, $outcome['parent_id'], $outcome['new_id'] );
 
 	return true;
 }

@@ -14,3 +14,4 @@ set_query_var('cases_data', theme_sc_merge_term_data('cases', [
 ]));
 
 get_template_part('pages/sections/cases');
+set_query_var('cases_data', []);

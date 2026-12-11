@@ -9,3 +9,4 @@ set_query_var('documents_data', theme_sc_merge_term_data('documents', [
 ]));
 
 get_template_part('pages/sections/documents');
+set_query_var('documents_data', []);

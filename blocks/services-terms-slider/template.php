@@ -17,3 +17,4 @@ set_query_var('services_terms_slider_data', [
 ]);
 
 get_template_part('pages/sections/services-cats-slider');
+set_query_var('services_terms_slider_data', []);
