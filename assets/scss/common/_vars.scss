@@ -14,15 +14,18 @@ $Unbounded: 'Unbounded';
 :root {
   --white-color: #FFFFFF;
   --white-opa-50-color: #FFFFFF88;
+  --white-opa-20-color: #FFFFFF33;
   --gray-30-color: #4D4D4D;
   --gray-50-color: #808080;
   --light-bg-color: #F3F0E9;
   --light-bg-50-color: #F3F0E988;
+  --light-stroke-color: #ECECEC;
   --dark-bg-color: #0A1622;
   --super-dark-bg-color: #070F18;
   --dark-bg-plank-color: #16222D;
   --dark-bg-stoke-color: #27323C;
   --main-text-color: #18212A;
+  --main-text-60-color: #18212A99;
   --accent-color: #B89A68;
   --accent-20-color: #B89A6833;
   --additional-gray-color: #A7A39A;
@@ -31,8 +34,10 @@ $Unbounded: 'Unbounded';
   --button-accent-30-color: #165C5250;
   
   --badge-color: #454E5788;
+  --additional-gray-20-color: #E9E6DF33;
   
 
+  --brand-accent-red-color: #AE1730;
 
 
 
@@ -58,7 +63,6 @@ $Unbounded: 'Unbounded';
   --gray-90-color: #E6E6E6;
   --glass-bg-color: #26262680;
   --glass-bg-2-color: #0D0D0D80;
-  --brand-accent-red-color: #AE1730;
   --brand-accent-red-m-color: #FF2146;
   --brand-accent-yellow-color: #FACA64;
   --brand-accent-yellow-dark-color: #F7A800;

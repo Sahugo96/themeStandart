@@ -3,7 +3,7 @@
 .services {
 
   &__title span {
-    display: block;
+    // display: block;
   }
 
   &__text {
@@ -35,6 +35,7 @@
   // ----- Слайдер -----
   // splide-core прячет .splide до инициализации — без JS карточки всё равно видны.
   &__slider {
+    position: relative;
     visibility: visible;
     transition: opacity 0.3s linear;
     &.loading {
@@ -61,7 +62,6 @@
     }
   }
 
-  // ----- Карточка -----
   &__card {
     display: flex;
     flex-direction: column;
@@ -204,6 +204,9 @@
       font-weight: 600;
       color: var(--accent-color);
     }
+    &--no-prefix span {
+      margin-left: 0;
+    }
   }
 
   &__card-actions {
@@ -310,6 +313,141 @@
     }
     @media (min-width: $desk_large) {
       width: vw(25px, $desktop_large);
+    }
+  }
+}
+
+// ----- Blog search card (для страницы поиска) -----
+.blog-search-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: vw(24px, $mobile);
+  background-color: var(--dark-bg-plank-color);
+  @media (min-width: $desk) {
+    border-radius: vw(30px, $desktop);
+  }
+  @media (min-width: $desk_large) {
+    border-radius: vw(30px, $desktop_large);
+  }
+
+  &__image {
+    position: relative;
+    display: block;
+    flex: none;
+    height: vw(200px, $mobile);
+    overflow: hidden;
+    border-radius: vw(24px, $mobile);
+    background-color: var(--dark-bg-stoke-color);
+    @media (min-width: $desk) {
+      height: vw(250px, $desktop);
+      border-radius: vw(30px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      height: vw(250px, $desktop_large);
+      border-radius: vw(30px, $desktop_large);
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    @media (any-hover: hover) {
+      &:hover img {
+        transform: scale(1.04);
+      }
+    }
+  }
+
+  &__tag {
+    position: absolute;
+    top: vw(12px, $mobile);
+    left: vw(12px, $mobile);
+    padding: vw(5px, $mobile) vw(8px, $mobile);
+    border-radius: vw(40px, $mobile);
+    font-size: vw(10px, $mobile);
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--dark-bg-color);
+    background-color: var(--accent-color);
+    @media (min-width: $desk) {
+      top: vw(12px, $desktop);
+      left: vw(12px, $desktop);
+      padding: vw(5px, $desktop) vw(8px, $desktop);
+      border-radius: vw(40px, $desktop);
+      font-size: vw(10px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      top: vw(12px, $desktop_large);
+      left: vw(12px, $desktop_large);
+      padding: vw(5px, $desktop_large) vw(8px, $desktop_large);
+      border-radius: vw(40px, $desktop_large);
+      font-size: vw(10px, $desktop_large);
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: vw(24px, $mobile) vw(20px, $mobile) vw(20px, $mobile);
+    @media (min-width: $desk) {
+      padding: vw(30px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding: vw(30px, $desktop_large);
+    }
+  }
+
+  &__title {
+    font-family: $Unbounded;
+    font-size: vw(15px, $mobile);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--white-color);
+    @media (min-width: $desk) {
+      font-size: vw(15px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      font-size: vw(15px, $desktop_large);
+    }
+    a {
+      color: inherit;
+      transition: color 0.3s linear;
+      @media (any-hover: hover) {
+        &:hover {
+          color: var(--accent-color);
+        }
+      }
+    }
+  }
+
+  &__text {
+    margin-top: vw(12px, $mobile);
+    font-size: vw(13px, $mobile);
+    line-height: 1.5;
+    color: var(--white-color);
+    opacity: 0.6;
+    @media (min-width: $desk) {
+      margin-top: vw(14px, $desktop);
+      font-size: vw(13px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      margin-top: vw(14px, $desktop_large);
+      font-size: vw(13px, $desktop_large);
+    }
+  }
+
+  &__stats {
+    margin-top: auto;
+    padding-top: vw(24px, $mobile);
+    @media (min-width: $desk) {
+      padding-top: vw(30px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      padding-top: vw(30px, $desktop_large);
     }
   }
 }

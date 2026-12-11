@@ -31,47 +31,6 @@
   }
 
 
-  registerBlockType('my-theme/service-section', {
-    apiVersion: 3,
-    edit: function (props) {
-      var attributes = props.attributes;
-      var setAttributes = props.setAttributes;
-      var serviceDefaults = getDefaults('serviceSection');
-      var blockProps = useBlockProps({
-        className: 'theme-block theme-block--service-section',
-        style: controls.blockShell(colors.accent),
-      });
-
-      return el(
-        'div',
-        blockProps,
-        controls.blockTitle('Архив услуг', colors.accent),
-        controls.textField({
-          label: 'Заголовок',
-          help: 'Если пусто — из настроек темы',
-          value: attributes.title,
-          placeholder: serviceDefaults.title || '',
-          onChange: function (value) {
-            setAttributes({ title: value });
-          },
-        }),
-        controls.textareaField({
-          label: 'Текст',
-          help: 'Если пусто — из настроек темы',
-          value: attributes.text,
-          placeholder: serviceDefaults.text || '',
-          onChange: function (value) {
-            setAttributes({ text: value });
-          },
-        }),
-        controls.blockHint('Выводятся все услуги. Фильтр по категориям — ссылки на архив и рубрики')
-      );
-    },
-    save: function () {
-      return null;
-    },
-  });
-
   registerBlockType('my-theme/services-slider', {
     apiVersion: 3,
     edit: function (props) {
@@ -129,6 +88,56 @@
           },
         }),
         controls.blockHint('Табы по рубрикам услуг (AJAX). Карточка — метабокс «Карточка услуги» в записи услуги')
+      );
+    },
+    save: function () {
+      return null;
+    },
+  });
+
+  registerBlockType('my-theme/services-terms-slider', {
+    apiVersion: 3,
+    edit: function (props) {
+      var attributes = props.attributes;
+      var setAttributes = props.setAttributes;
+      var sliderDefaults = getDefaults('servicesTermsSlider');
+      var blockProps = useBlockProps({
+        className: 'theme-block theme-block--services-terms-slider',
+        style: controls.blockShell(colors.accent),
+      });
+
+      return el(
+        'div',
+        blockProps,
+        controls.blockTitle('Слайдер рубрик услуг', colors.accent),
+        controls.textField({
+          label: 'Бейдж над заголовком',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.subtitle,
+          placeholder: sliderDefaults.subtitle || '',
+          onChange: function (value) {
+            setAttributes({ subtitle: value });
+          },
+        }),
+        controls.textareaField({
+          label: 'Заголовок (HTML, акцентная часть — в <span>)',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.title,
+          placeholder: sliderDefaults.title || '',
+          onChange: function (value) {
+            setAttributes({ title: value });
+          },
+        }),
+        controls.textareaField({
+          label: 'Текст',
+          help: 'Если пусто — из таба «Слайдер рубрик услуг»',
+          value: attributes.text,
+          placeholder: sliderDefaults.text || '',
+          onChange: function (value) {
+            setAttributes({ text: value });
+          },
+        }),
+        controls.blockHint('Карточки — рубрики услуг: заголовок — название рубрики, «Подробнее» — страница рубрики. Текст, цена и изображение — вкладка «Карточка рубрики» в редакторе рубрики')
       );
     },
     save: function () {
@@ -587,6 +596,11 @@
       ta.className = 'wp-editor-area';
       ta.rows = 12;
       ta.value = draftRef.current;
+      function syncTextareaDraft() {
+        draftRef.current = ta.value;
+      }
+      ta.addEventListener('input', syncTextareaDraft);
+      ta.addEventListener('change', syncTextareaDraft);
       host.appendChild(ta);
 
       function mceSettings() {
@@ -597,7 +611,9 @@
                 editor.setContent(draftRef.current || '');
               });
               editor.on('change keyup Undo Redo', function () {
-                draftRef.current = editor.getContent();
+                if (typeof editor.isHidden !== 'function' || !editor.isHidden()) {
+                  draftRef.current = editor.getContent();
+                }
               });
             }
           }),
@@ -622,12 +638,9 @@
 
       return function () {
         window.clearTimeout(timer);
-        if (window.tinymce) {
-          var ed = window.tinymce.get(id);
-          if (ed) {
-            try { draftRef.current = ed.getContent(); } catch (e3) {}
-          }
-        }
+        readDraft();
+        ta.removeEventListener('input', syncTextareaDraft);
+        ta.removeEventListener('change', syncTextareaDraft);
         try { editorLib.remove(id); } catch (e4) {}
         host.innerHTML = '';
       };
@@ -635,7 +648,7 @@
 
     function readDraft() {
       var ed = window.tinymce ? window.tinymce.get(id) : null;
-      if (ed) {
+      if (ed && (typeof ed.isHidden !== 'function' || !ed.isHidden())) {
         try { draftRef.current = ed.getContent(); } catch (e5) {}
         return;
       }

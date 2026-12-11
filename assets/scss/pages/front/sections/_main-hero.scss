@@ -95,7 +95,7 @@
     }
     // Акцентная часть — с новой строки, как в макете.
     span {
-      display: block;
+      // display: block;
       color: var(--accent-color);
     }
   }

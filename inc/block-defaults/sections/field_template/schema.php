@@ -3,18 +3,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-return array(
-	'enabled'       => false,
-	'text_field'     => '',
-	'textarea_field' => '',
-	'editor_field'   => '<p>Пример текста в визуальном редакторе.</p>',
-	'image'          => 0,
-	'post_ids'       => array(),
-	'single_post_id' => 0,
-	'items'          => array(
-		array(
-			'title'    => 'Пример пункта повторителя',
-			'text'     => 'Текстовая область внутри пункта.',
-		),
-	),
+// Заводские дефолты секции. Перезаписано «Зарезервировать данные»
+// из формы настроек (09.12.2026 20:20).
+return array (
+  'enabled' => false,
+  'text_field' => '',
+  'textarea_field' => '',
+  'editor_field' => '',
+  'image' => 0,
+  'post_ids' => 
+  array (
+  ),
+  'single_post_id' => 0,
+  'items' => 
+  array (
+  ),
 );

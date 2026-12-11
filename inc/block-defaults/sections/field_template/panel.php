@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			)
 		);
 ?>
-<div class="tolstenko-df-panel" data-panel="field_template">
+<div class="tolstenko-df-panel" data-panel="field_template" data-group="main">
 			<p class="description"><?php esc_html_e( 'Эталонная панель со всеми типами полей: чекбокс, текстовое поле, текстовая область, визуальный редактор, изображение, повторитель, множественный выбор записей и выбор одной записи. Ключ панели (field_template) совпадает с ключом блока my-theme/field-template.', 'tolstenko-theme' ); ?></p>
 			<div class="muted"><?php esc_html_e( '0. Чекбокс', 'tolstenko-theme' ); ?></div>
 			<div class="row">
@@ -77,12 +77,3 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 			</div>
 		</div>
-
-		<?php $lp_blog_posts = tolstenko_get_posts_for_select( 'blog' ); ?>
-		<?php $mh = $all['main_hero'] ?? array(); ?>
-		<?php $mh_img_id = isset( $mh['image'] ) ? (int) $mh['image'] : 0; ?>
-		<?php $mh_img_url = $mh_img_id ? wp_get_attachment_image_url( $mh_img_id, 'medium' ) : ''; ?>
-		<?php $mh_present_id = isset( $mh['present_image'] ) ? (int) $mh['present_image'] : 0; ?>
-		<?php $mh_present_url = $mh_present_id ? wp_get_attachment_image_url( $mh_present_id, 'medium' ) : ''; ?>
-
-		
