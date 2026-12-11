@@ -2,6 +2,10 @@
 
 defined('ABSPATH') || exit;
 
+if (function_exists('theme_render_service_hub_description')) {
+    theme_render_service_hub_description();
+}
+
 $faq_data = theme_get_faq_section_data([
     'badge'      => isset($attributes['badge']) ? $attributes['badge'] : '',
     'title'      => isset($attributes['title']) ? $attributes['title'] : '',

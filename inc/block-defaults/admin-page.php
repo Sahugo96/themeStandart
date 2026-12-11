@@ -151,6 +151,18 @@ function tolstenko_render_block_defaults_admin_page() {
 	<form method="post" action="" class="tolstenko-df-form">
 	<?php wp_nonce_field( 'tolstenko_block_defaults_save', 'tolstenko_block_defaults_nonce' ); ?>
 	<input type="hidden" name="tolstenko_block_defaults_json" value="">
+	<?php
+	foreach ( tolstenko_block_defaults_tab_groups() as $group_id => $group ) {
+		if ( $group_id === 'contacts' ) {
+			continue;
+		}
+		foreach ( array_keys( $group['tabs'] ) as $panel_key ) {
+			if ( tolstenko_block_defaults_section_file( $panel_key, 'panel.php' ) ) {
+				echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
+			}
+		}
+	}
+	?>
 	<?php if ( $settings_lang !== '' ) : ?>
 		<input type="hidden" name="settings_lang" value="<?php echo esc_attr( $settings_lang ); ?>">
 	<?php endif; ?>
@@ -188,7 +200,6 @@ function tolstenko_render_block_defaults_admin_page() {
 			foreach ( array_keys( $group['tabs'] ) as $panel_key ) {
 				$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
 				if ( $panel_file ) {
-					echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
 					include $panel_file;
 				}
 			}
@@ -279,12 +290,18 @@ function tolstenko_render_contacts_defaults_admin_page() {
 			<div class="tolstenko-df-group-panels" data-group-panels="contacts"></div>
 		</div>
 
+		<?php
+		foreach ( array_keys( $contacts_group['tabs'] ) as $panel_key ) {
+			if ( tolstenko_block_defaults_section_file( $panel_key, 'panel.php' ) ) {
+				echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
+			}
+		}
+		?>
 		<div class="tolstenko-df-panels-source">
 		<?php
 		foreach ( $contacts_group['tabs'] as $panel_key => $tab_label ) {
 			$panel_file = tolstenko_block_defaults_section_file( $panel_key, 'panel.php' );
 			if ( $panel_file ) {
-				echo '<input type="hidden" name="tolstenko_block_defaults_sections[]" value="' . esc_attr( $panel_key ) . '">';
 				include $panel_file;
 			}
 		}
