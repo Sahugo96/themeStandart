@@ -117,9 +117,10 @@ function handle_service_section_filter()
         <div class="splide__track">
             <div class="service-section__splide-list splide__list">
                 <?php while ($query->have_posts()) : $query->the_post(); ?>
-                    <?php get_template_part('pages/sections/partials/service-card', null, [
+                    <?php get_template_part('pages/sections/partials/services-card', null, [
                         'taxonomy'          => $taxonomy,
                         'selected_category' => $category,
+                        'class'             => 'splide__slide fade-in-element',
                     ]); ?>
                 <?php endwhile; ?>
             </div>

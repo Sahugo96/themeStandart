@@ -18,7 +18,23 @@ $card         = theme_get_service_card_data($service_id);
 $price_prefix = !empty($card['has_price_prefix'])
     ? trim((string) ($card['price_prefix'] ?? ''))
     : ($card['price'] !== '' ? $default_price_prefix : '');
-$term       = function_exists('theme_get_primary_term') ? theme_get_primary_term($service_id, 'service_cat') : null;
+$taxonomy          = trim((string) ($args['taxonomy'] ?? '')) ?: 'service_cat';
+$selected_category = trim((string) ($args['selected_category'] ?? ''));
+$term              = null;
+if ($selected_category !== '') {
+    $terms = get_the_terms($service_id, $taxonomy);
+    if ($terms && !is_wp_error($terms)) {
+        foreach ($terms as $candidate) {
+            if ($candidate instanceof WP_Term && $candidate->slug === $selected_category) {
+                $term = $candidate;
+                break;
+            }
+        }
+    }
+}
+if (!$term instanceof WP_Term && function_exists('theme_get_primary_term')) {
+    $term = theme_get_primary_term($service_id, $taxonomy);
+}
 $tag        = $term instanceof WP_Term ? (string) $term->name : '';
 $link       = (string) get_permalink($service_id);
 
