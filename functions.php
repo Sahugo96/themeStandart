@@ -46,6 +46,7 @@ require_once get_template_directory() . '/inc/case-metabox.php';
 require_once get_template_directory() . '/inc/review-metabox.php';
 require_once get_template_directory() . '/inc/blog-metabox.php';
 require_once get_template_directory() . '/inc/service-metabox.php';
+require_once get_template_directory() . '/inc/seo-empty-services.php';
 require_once get_template_directory() . '/inc/primary-term-metabox.php';
 // Рубрики услуг: поля блоков страницы-хаба (табы в редакторе терма + терм-мета)
 require_once get_template_directory() . '/inc/service-category-blocks-fields.php';

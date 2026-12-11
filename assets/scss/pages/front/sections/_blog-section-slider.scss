@@ -48,18 +48,31 @@
       &::-webkit-scrollbar {
         display: none;
       }
+      &.splide__track {
+        display: block;
+        overflow: hidden;
+      }
     }
 
     .swiper-wrapper {
       display: flex;
+      flex-wrap: nowrap;
       grid-gap: vw(8px, $mobile);
       @media (min-width: $desk) {
-        flex-wrap: wrap;
-        justify-content: center;
         grid-gap: vw(10px, $desktop);
       }
       @media (min-width: $desk_large) {
         grid-gap: vw(10px, $desktop_large);
+      }
+      &.splide__list {
+        grid-gap: 0;
+        gap: 0;
+      }
+    }
+
+    .filter__splide:not(.is-overflow) .splide__list {
+      @media (min-width: $desk) {
+        justify-content: center;
       }
     }
 

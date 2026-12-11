@@ -62,8 +62,4 @@ function tolstenko_block_defaults_write_schema( array $out, array $section_keys 
 	}
 
 	return $report;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 2c84c89c9fe7e5e3f405c92a5795d92174d606ba

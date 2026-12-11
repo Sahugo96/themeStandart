@@ -46,6 +46,25 @@ function theme_enqueue_scripts() {
 
     // Добавление пользовательских скриптов (если требуется)
     // wp_enqueue_script('main-script', get_template_directory_uri() . '/assets/js/app.js', [], VERSION, true);
+    $splide_path = get_template_directory() . '/assets/js/libs/splide.min.js';
+    wp_enqueue_script(
+        'theme-splide',
+        get_template_directory_uri() . '/assets/js/libs/splide.min.js',
+        [],
+        file_exists($splide_path) ? (string) filemtime($splide_path) : VERSION,
+        true
+    );
+
+    $filter_splide_path = get_template_directory() . '/assets/js/modules/filterSplideInit.js';
+    if (file_exists($filter_splide_path)) {
+        wp_enqueue_script(
+            'theme-filter-splide',
+            get_template_directory_uri() . '/assets/js/modules/filterSplideInit.js',
+            ['theme-splide'],
+            (string) filemtime($filter_splide_path),
+            true
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'theme_enqueue_scripts');
 
