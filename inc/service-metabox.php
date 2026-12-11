@@ -26,7 +26,7 @@ function tolstenko_service_add_metabox() {
  * Данные карточки услуги с фолбэками (заголовок — заголовок записи, кнопка — модалка).
  *
  * @param int $post_id Post ID (0 = текущая запись).
- * @return array{title: string, text: string, price: string, consult_url: string}
+ * @return array{title: string, text: string, price: string, price_prefix: string, has_price_prefix: bool, consult_url: string}
  */
 /**
  * Проверяет наличие непустого контента у записи услуги без вызова the_content()
@@ -88,17 +88,42 @@ function theme_service_post_has_content( $post = 0 ) {
 	return $has_visible_html( $raw );
 }
 
+/**
+ * Текст до выделенной цены по умолчанию (из дефолтов «Плитки услуг» или «от»).
+ *
+ * @return string
+ */
+function theme_get_service_card_default_price_prefix() {
+	if ( function_exists( 'tolstenko_get_block_defaults' ) ) {
+		$defaults = tolstenko_get_block_defaults( 'services_tiles' );
+		if ( is_array( $defaults ) ) {
+			$prefix = trim( (string) ( $defaults['card_price'] ?? '' ) );
+			if ( $prefix !== '' ) {
+				return $prefix;
+			}
+		}
+	}
+
+	return 'от';
+}
+
 function theme_get_service_card_data( $post_id = 0 ) {
 	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
 
-	$title       = trim( (string) get_post_meta( $post_id, 'service_card_title', true ) );
-	$consult_url = trim( (string) get_post_meta( $post_id, 'service_card_consult_url', true ) );
+	$title            = trim( (string) get_post_meta( $post_id, 'service_card_title', true ) );
+	$consult_url      = trim( (string) get_post_meta( $post_id, 'service_card_consult_url', true ) );
+	$has_price_prefix = metadata_exists( 'post', $post_id, 'service_card_price_prefix' );
+	$price_prefix     = $has_price_prefix
+		? trim( (string) get_post_meta( $post_id, 'service_card_price_prefix', true ) )
+		: '';
 
 	return array(
-		'title'       => $title !== '' ? $title : get_the_title( $post_id ),
-		'text'        => trim( (string) get_post_meta( $post_id, 'service_card_text', true ) ),
-		'price'       => trim( (string) get_post_meta( $post_id, 'service_card_price', true ) ),
-		'consult_url' => $consult_url !== '' ? $consult_url : '#modal',
+		'title'            => $title !== '' ? $title : get_the_title( $post_id ),
+		'text'             => trim( (string) get_post_meta( $post_id, 'service_card_text', true ) ),
+		'price'            => trim( (string) get_post_meta( $post_id, 'service_card_price', true ) ),
+		'price_prefix'     => $price_prefix,
+		'has_price_prefix' => $has_price_prefix,
+		'consult_url'      => $consult_url !== '' ? $consult_url : '#modal',
 	);
 }
 
@@ -108,10 +133,17 @@ function theme_get_service_card_data( $post_id = 0 ) {
 function tolstenko_service_render_metabox( $post ) {
 	wp_nonce_field( 'tolstenko_service_save', 'tolstenko_service_nonce' );
 
-	$title       = (string) get_post_meta( $post->ID, 'service_card_title', true );
-	$text        = (string) get_post_meta( $post->ID, 'service_card_text', true );
-	$price       = (string) get_post_meta( $post->ID, 'service_card_price', true );
-	$consult_url = (string) get_post_meta( $post->ID, 'service_card_consult_url', true );
+	$title            = (string) get_post_meta( $post->ID, 'service_card_title', true );
+	$text             = (string) get_post_meta( $post->ID, 'service_card_text', true );
+	$price            = (string) get_post_meta( $post->ID, 'service_card_price', true );
+	$default_prefix   = theme_get_service_card_default_price_prefix();
+	$has_price_prefix = metadata_exists( 'post', $post->ID, 'service_card_price_prefix' );
+	if ( $has_price_prefix ) {
+		$price_prefix = (string) get_post_meta( $post->ID, 'service_card_price_prefix', true );
+	} else {
+		$price_prefix = trim( $price ) !== '' ? $default_prefix : '';
+	}
+	$consult_url      = (string) get_post_meta( $post->ID, 'service_card_consult_url', true );
 	?>
 	<style>
 		.tolstenko-service-box .tolstenko-service-field{margin:0 0 14px}
@@ -136,9 +168,15 @@ function tolstenko_service_render_metabox( $post ) {
 		</p>
 
 		<p class="tolstenko-service-field">
-			<label for="tolstenko_service_card_price"><strong><?php esc_html_e( 'Стоимость', 'tolstenko-theme' ); ?></strong></label><br>
+			<label for="tolstenko_service_card_price"><strong><?php esc_html_e( 'Выделенная цена', 'tolstenko-theme' ); ?></strong></label><br>
 			<input type="text" id="tolstenko_service_card_price" name="tolstenko_service_card_price" value="<?php echo esc_attr( $price ); ?>" placeholder="12 000 $">
-			<span class="description"><?php esc_html_e( 'Выводится как «от 12 000 $». Пусто = строка не выводится.', 'tolstenko-theme' ); ?></span>
+			<span class="description"><?php esc_html_e( 'Выводится акцентным цветом (например «12 000 $» или «по запросу»). Если пусто и текст до выделения пуст — строка не выводится.', 'tolstenko-theme' ); ?></span>
+		</p>
+
+		<p class="tolstenko-service-field">
+			<label for="tolstenko_service_card_price_prefix"><strong><?php esc_html_e( 'Текст до выделения', 'tolstenko-theme' ); ?></strong></label><br>
+			<input type="text" id="tolstenko_service_card_price_prefix" name="tolstenko_service_card_price_prefix" value="<?php echo esc_attr( $price_prefix ); ?>" placeholder="<?php echo esc_attr( $default_prefix ); ?>">
+			<span class="description"><?php esc_html_e( 'Выводится перед выделенной ценой (например «от»). Оставьте пустым, чтобы не выводить текст перед ценой.', 'tolstenko-theme' ); ?></span>
 		</p>
 
 		<p class="tolstenko-service-field">
@@ -178,6 +216,11 @@ function tolstenko_service_save_metabox( $post_id, $post ) {
 		} else {
 			delete_post_meta( $post_id, $meta_key );
 		}
+	}
+
+	if ( isset( $_POST['tolstenko_service_card_price_prefix'] ) ) {
+		$price_prefix = sanitize_text_field( wp_unslash( $_POST['tolstenko_service_card_price_prefix'] ) );
+		update_post_meta( $post_id, 'service_card_price_prefix', $price_prefix );
 	}
 }
 

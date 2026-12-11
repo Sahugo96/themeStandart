@@ -11,10 +11,13 @@ $args = isset($args) && is_array($args) ? $args : [];
 $card_class   = trim((string) ($args['class'] ?? '')) ?: 'splide__slide';
 $more_text    = trim((string) ($args['more_text'] ?? '')) ?: 'Подробнее';
 $consult_text = trim((string) ($args['consult_text'] ?? '')) ?: 'Консультация';
-$price_prefix = trim((string) ($args['price_prefix'] ?? '')) ?: 'от';
+$default_price_prefix = trim((string) ($args['price_prefix'] ?? '')) ?: 'от';
 
-$service_id = get_the_ID();
-$card       = theme_get_service_card_data($service_id);
+$service_id   = get_the_ID();
+$card         = theme_get_service_card_data($service_id);
+$price_prefix = !empty($card['has_price_prefix'])
+    ? trim((string) ($card['price_prefix'] ?? ''))
+    : ($card['price'] !== '' ? $default_price_prefix : '');
 $term       = function_exists('theme_get_primary_term') ? theme_get_primary_term($service_id, 'service_cat') : null;
 $tag        = $term instanceof WP_Term ? (string) $term->name : '';
 $link       = (string) get_permalink($service_id);
@@ -59,8 +62,8 @@ $has_content = function_exists('theme_service_post_has_content')
       <p class="services__card-text"><?= esc_html($card['text']); ?></p>
     <?php endif; ?>
 
-    <?php if ($card['price'] !== '') : ?>
-      <p class="services__card-price"><?= esc_html($price_prefix); ?> <span><?= esc_html($card['price']); ?></span></p>
+    <?php if ($card['price'] !== '' || $price_prefix !== '') : ?>
+      <p class="services__card-price<?= $price_prefix === '' ? ' services__card-price--no-prefix' : ''; ?>"><?php if ($price_prefix !== '') : ?><?= esc_html($price_prefix); ?><?php endif; ?><?php if ($card['price'] !== '') : ?><?= $price_prefix !== '' ? ' ' : ''; ?><span><?= esc_html($card['price']); ?></span><?php endif; ?></p>
     <?php endif; ?>
 
     <div class="services__card-actions">

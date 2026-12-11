@@ -478,10 +478,26 @@ function theme_service_category_blocks_fields( $term ) {
 				<textarea id="theme-sc-card-text" name="tolstenko_sc_card[text]" rows="3"><?php echo esc_textarea( (string) ( $card_meta['text'] ?? '' ) ); ?></textarea>
 			</div>
 
+			<?php
+			$card_price            = (string) ( $card_meta['price'] ?? '' );
+			$card_default_prefix   = function_exists( 'theme_get_service_card_default_price_prefix' )
+				? theme_get_service_card_default_price_prefix()
+				: 'от';
+			$card_has_price_prefix = array_key_exists( 'price_prefix', $card_meta );
+			$card_price_prefix     = $card_has_price_prefix
+				? (string) $card_meta['price_prefix']
+				: ( trim( $card_price ) !== '' ? $card_default_prefix : '' );
+			?>
 			<div class="theme-sc-field">
-				<label for="theme-sc-card-price"><strong><?php esc_html_e( 'Стоимость', 'tolstenko-theme' ); ?></strong></label>
-				<input type="text" id="theme-sc-card-price" name="tolstenko_sc_card[price]" value="<?php echo esc_attr( (string) ( $card_meta['price'] ?? '' ) ); ?>" placeholder="12 000 $">
-				<p class="description"><?php esc_html_e( 'Выводится как «от 12 000 $». Пусто = строка не выводится.', 'tolstenko-theme' ); ?></p>
+				<label for="theme-sc-card-price"><strong><?php esc_html_e( 'Выделенная цена', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-price" name="tolstenko_sc_card[price]" value="<?php echo esc_attr( $card_price ); ?>" placeholder="12 000 $">
+				<p class="description"><?php esc_html_e( 'Выводится акцентным цветом (например «12 000 $» или «по запросу»). Если пусто и текст до выделения пуст — строка не выводится.', 'tolstenko-theme' ); ?></p>
+			</div>
+
+			<div class="theme-sc-field">
+				<label for="theme-sc-card-price-prefix"><strong><?php esc_html_e( 'Текст до выделения', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-price-prefix" name="tolstenko_sc_card[price_prefix]" value="<?php echo esc_attr( $card_price_prefix ); ?>" placeholder="<?php echo esc_attr( $card_default_prefix ); ?>">
+				<p class="description"><?php esc_html_e( 'Выводится перед выделенной ценой (например «от»). Оставьте пустым, чтобы не выводить текст перед ценой.', 'tolstenko-theme' ); ?></p>
 			</div>
 
 			<div class="theme-sc-field">
@@ -787,10 +803,11 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 	// Карточка рубрики (слайдер рубрик услуг) — те же поля, что в метабоксе «Карточка услуги».
 	$card_raw = isset( $_POST['tolstenko_sc_card'] ) && is_array( $_POST['tolstenko_sc_card'] ) ? wp_unslash( $_POST['tolstenko_sc_card'] ) : [];
 	$card_out = array(
-		'image'       => isset( $card_raw['image'] ) ? (int) $card_raw['image'] : 0,
-		'text'        => sanitize_textarea_field( $card_raw['text'] ?? '' ),
-		'price'       => sanitize_text_field( $card_raw['price'] ?? '' ),
-		'consult_url' => function_exists( 'tolstenko_service_sanitize_link' )
+		'image'        => isset( $card_raw['image'] ) ? (int) $card_raw['image'] : 0,
+		'text'         => sanitize_textarea_field( $card_raw['text'] ?? '' ),
+		'price'        => sanitize_text_field( $card_raw['price'] ?? '' ),
+		'price_prefix' => sanitize_text_field( $card_raw['price_prefix'] ?? '' ),
+		'consult_url'  => function_exists( 'tolstenko_service_sanitize_link' )
 			? tolstenko_service_sanitize_link( $card_raw['consult_url'] ?? '' )
 			: esc_url_raw( trim( (string) ( $card_raw['consult_url'] ?? '' ) ) ),
 	);
@@ -816,7 +833,7 @@ function theme_save_service_category_blocks_fields( $term_id ) {
  * заголовок — название рубрики, ссылка «Подробнее» — страница рубрики.
  *
  * @param int|WP_Term $term_id Терм или его ID.
- * @return array{title: string, text: string, price: string, image_id: int, link: string, consult_url: string}|array{}
+ * @return array{title: string, text: string, price: string, price_prefix: string, has_price_prefix: bool, image_id: int, link: string, consult_url: string}|array{}
  */
 function theme_get_service_term_card_data( $term_id ): array {
 	$term = $term_id instanceof WP_Term ? $term_id : get_term( (int) $term_id );
@@ -832,13 +849,17 @@ function theme_get_service_term_card_data( $term_id ): array {
 
 	$consult_url = trim( (string) ( $meta['consult_url'] ?? '' ) );
 
+	$has_price_prefix = array_key_exists( 'price_prefix', $meta );
+
 	return array(
-		'title'       => (string) $term->name,
-		'text'        => trim( (string) ( $meta['text'] ?? '' ) ),
-		'price'       => trim( (string) ( $meta['price'] ?? '' ) ),
-		'image_id'    => (int) ( $meta['image'] ?? 0 ),
-		'link'        => $link,
-		'consult_url' => $consult_url !== '' ? $consult_url : '#modal',
+		'title'            => (string) $term->name,
+		'text'             => trim( (string) ( $meta['text'] ?? '' ) ),
+		'price'            => trim( (string) ( $meta['price'] ?? '' ) ),
+		'price_prefix'     => $has_price_prefix ? trim( (string) $meta['price_prefix'] ) : '',
+		'has_price_prefix' => $has_price_prefix,
+		'image_id'         => (int) ( $meta['image'] ?? 0 ),
+		'link'             => $link,
+		'consult_url'      => $consult_url !== '' ? $consult_url : '#modal',
 	);
 }
 

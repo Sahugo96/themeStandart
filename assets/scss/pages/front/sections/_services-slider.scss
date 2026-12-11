@@ -204,6 +204,9 @@
       font-weight: 600;
       color: var(--accent-color);
     }
+    &--no-prefix span {
+      margin-left: 0;
+    }
   }
 
   &__card-actions {

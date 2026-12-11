@@ -15654,6 +15654,9 @@ body:has(> #wpadminbar) .header {
   font-weight: 600;
   color: var(--accent-color);
 }
+.services__card-price--no-prefix span {
+  margin-left: 0;
+}
 .services__card-actions {
   display: -webkit-box;
   display: -ms-flexbox;
