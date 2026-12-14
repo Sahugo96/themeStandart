@@ -4,9 +4,10 @@ defined('ABSPATH') || exit;
 
 /**
  * Секция «Слайдер рубрик услуг» (services services--slider services--terms) —
- * 1в1 со «Слайдером услуг» (pages/sections/services-slider.php), только вместо
- * услуг — карточки рубрик service_cat. Фильтра и выбора услуг нет: в блоке
- * задаются только подзаголовок, заголовок (HTML) и текст под заголовком.
+ * 1в1 со «Слайдером услуг» (pages/sections/services-slider.php): на табе
+ * «Все решения» выводятся карточки рубрик service_cat, при выборе рубрики в
+ * фильтре — AJAX-подгрузка услуг этой рубрики (inc/ajax/services-slider.php,
+ * assets/js/modules/servicesSliderFilter.js).
  *
  * Дефолты — из админки: tolstenko_get_block_defaults('services_terms_slider')
  * (таб «Дефолты блоков → Слайдера записей → Слайдер рубрик услуг»).
@@ -19,15 +20,19 @@ defined('ABSPATH') || exit;
 $admin = function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('services_terms_slider') : [];
 
 $defaults = [
-    'subtitle' => $admin['subtitle'] ?? '',
-    'title'    => $admin['title'] ?? '',
-    'text'     => $admin['text'] ?? '',
+    'subtitle'       => $admin['subtitle'] ?? '',
+    'title'          => $admin['title'] ?? '',
+    'text'           => $admin['text'] ?? '',
+    'posts_per_page' => (int) ($admin['posts_per_page'] ?? 6),
 ];
 
 $overrides = get_query_var('services_terms_slider_data');
 $overrides = is_array($overrides) ? $overrides : [];
 
 $data = theme_section_merge_defaults($defaults, $overrides);
+
+$posts_per_page = (int) $data['posts_per_page'];
+$posts_per_page = $posts_per_page > 0 ? $posts_per_page : THEME_SERVICES_SLIDER_MAX_POSTS;
 
 $terms = get_terms([
     'taxonomy'   => THEME_SERVICES_SLIDER_TAXONOMY,
@@ -39,11 +44,20 @@ if (empty($terms)) {
     return;
 }
 
+// Табы фильтра — рубрики service_cat, в которых есть опубликованные услуги (как в «Слайдере услуг»).
+$categories = get_terms([
+    'taxonomy'   => THEME_SERVICES_SLIDER_TAXONOMY,
+    'hide_empty' => true,
+]);
+$categories = ($categories && !is_wp_error($categories)) ? $categories : [];
+
 theme_enqueue_services_slider_section_assets();
 
 $section_id = 'services_terms_slider_' . wp_unique_id();
 ?>
-<section class="services services--slider services--terms section">
+<section class="services services--slider services--terms section"
+  data-mode="terms"
+  data-posts-per-page="<?= esc_attr($posts_per_page); ?>">
   <div class="container">
     <div class="services__top section-top">
       <?php if (trim((string) $data['subtitle']) !== '') : ?>
@@ -59,6 +73,22 @@ $section_id = 'services_terms_slider_' . wp_unique_id();
       <?php endif; ?>
     </div>
 
+    <?php if (!empty($categories)) : ?>
+      <div class="services__filter filter filter--tabs filter--dark">
+        <div class="filter__form">
+          <button class="filter__link active" type="button" data-filter="">
+            <span class="filter__label">Все решения</span>
+          </button>
+
+          <?php foreach ($categories as $cat) : ?>
+            <button class="filter__link" type="button" data-filter="<?= esc_attr($cat->slug); ?>">
+              <span class="filter__label"><?= esc_html($cat->name); ?></span>
+            </button>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
     <div class="services__slider splide load-on-vissible--js"
       aria-label="<?= esc_attr(wp_strip_all_tags((string) $data['title'])); ?>"
       data-module="./libs/splide.min.js,./modules/servicesSliderInit.js"
@@ -72,18 +102,7 @@ $section_id = 'services_terms_slider_' . wp_unique_id();
         </div>
       </div>
 
-      <div class="splide__arrows splide__arrows--ltr">
-        <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </button>
-        <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
+      <?php theme_render_services_slider_arrows(); ?>
 
       <div class="splide__pagination"></div>
     </div>

@@ -9,4 +9,5 @@ return array (
   'subtitle' => 'Рубрики',
   'title' => 'Выберите <span>направление</span>',
   'text' => '',
+  'posts_per_page' => 6,
 );
