@@ -11,6 +11,8 @@ require_once(dirname(__FILE__) . '/inc/teammate.php');
 require_once(dirname(__FILE__) . '/inc/enqueue.php');
 //Базовые настройки
 require_once(dirname(__FILE__) . '/inc/base.php');
+// Панель «Услуги» в шапке (#header-services-panel)
+require_once get_template_directory() . '/inc/header-services-panel.php';
 //svg-fix
 require_once(dirname(__FILE__) . '/inc/svg-fix.php');
 

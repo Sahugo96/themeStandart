@@ -118,6 +118,7 @@ add_action('after_setup_theme', function () {
     register_nav_menus([
         'header_top' => __('Шапка — верхняя строка', 'tolstenko-theme'),
         'header_bar' => __('Шапка — плашка (рядом с поиском)', 'tolstenko-theme'),
+        'header_services' => __('Услуги — мегаменю в шапке', 'tolstenko-theme'),
         'footer_menu_1' => __('Футер — колонка 1 (Услуги)', 'tolstenko-theme'),
         'footer_menu_2' => __('Футер — колонка 2 (О нас)', 'tolstenko-theme'),
     ]);
