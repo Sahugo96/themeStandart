@@ -67,7 +67,7 @@ function theme_get_text_page_block_template(): array
     return [
         ['my-theme/breadcrumbs'],
         ['my-theme/main-hero'],
-        ['my-theme/seo-section'],
+        ['core/paragraph'],
         ['my-theme/consult'],
     ];
 }
@@ -75,6 +75,140 @@ function theme_get_text_page_block_template(): array
 function theme_is_text_page(WP_Post $post): bool
 {
     return $post->post_type === 'page' && get_page_template_slug($post) === 'page-text.php';
+}
+
+/**
+ * Выводит блок текста шаблона page-text.php в том же контейнере,
+ * что и «Описание» в хабах архива услуг (service-hub-description.php).
+ */
+function theme_render_text_page_section(string $html): void
+{
+    if (function_exists('wptexturize')) {
+        $html = (string) wptexturize($html);
+    }
+
+    if (function_exists('do_shortcode')) {
+        $html = (string) do_shortcode($html);
+    }
+
+    if (function_exists('wp_filter_content_tags')) {
+        $html = (string) wp_filter_content_tags($html);
+    }
+
+    $html = trim($html);
+    if ($html === '') {
+        return;
+    }
+
+    $has_text  = trim(wp_strip_all_tags($html, true)) !== '';
+    $has_media = (bool) preg_match('/<(?:img|iframe|video|figure|svg)\b/i', $html);
+
+    if (!$has_text && !$has_media) {
+        return;
+    }
+
+    get_template_part(
+        'pages/sections/service-hub-description',
+        null,
+        [
+            'description_html' => $html,
+            'extra_class'      => 'single-blog--text-page',
+        ]
+    );
+}
+
+/**
+ * Рендерит содержимое текстовой страницы (page-text.php):
+ * полноширинные секции-блоки темы (my-theme/*) выводит напрямую,
+ * а идущие подряд текстовые блоки или обычный HTML оборачивает
+ * в общую карточку описания хаба (pages/sections/service-hub-description.php).
+ */
+function theme_render_text_page_content(?WP_Post $post = null): void
+{
+    $post = $post instanceof WP_Post ? $post : get_post();
+    if (!$post instanceof WP_Post) {
+        return;
+    }
+
+    $raw = (string) $post->post_content;
+    if (trim($raw) === '') {
+        return;
+    }
+
+    $has_blocks = function_exists('has_blocks') && function_exists('parse_blocks') && has_blocks($raw);
+
+    if (!$has_blocks) {
+        $html = $raw;
+        if (function_exists('wpautop')) {
+            $html = (string) wpautop($html);
+        }
+        if (function_exists('shortcode_unautop')) {
+            $html = (string) shortcode_unautop($html);
+        }
+        theme_render_text_page_section($html);
+        return;
+    }
+
+    $blocks      = parse_blocks($raw);
+    $body_blocks = function_exists('tolstenko_get_blog_content_block_names')
+        ? tolstenko_get_blog_content_block_names()
+        : [];
+    $prefix      = defined('THEME_BLOCKS_NAMESPACE') ? THEME_BLOCKS_NAMESPACE . '/' : 'my-theme/';
+    $text_buffer = '';
+
+    $flush_text = static function () use (&$text_buffer): void {
+        if ($text_buffer !== '') {
+            theme_render_text_page_section($text_buffer);
+            $text_buffer = '';
+        }
+    };
+
+    foreach ($blocks as $block) {
+        $name = isset($block['blockName']) && is_string($block['blockName']) ? $block['blockName'] : '';
+
+        // Пустой промежуток между блоками.
+        if ($name === '') {
+            if (trim((string) ($block['innerHTML'] ?? '')) === '') {
+                continue;
+            }
+            $chunk = function_exists('render_block') ? (string) render_block($block) : (string) ($block['innerHTML'] ?? '');
+            if (function_exists('wpautop')) {
+                $chunk = (string) wpautop($chunk);
+            }
+            if (function_exists('shortcode_unautop')) {
+                $chunk = (string) shortcode_unautop($chunk);
+            }
+            $text_buffer .= $chunk;
+            continue;
+        }
+
+        // Полноширинный секционный блок темы (кроме блоков тела статьи my-theme/blog-*).
+        if (strpos($name, $prefix) === 0 && !in_array($name, $body_blocks, true)) {
+            $flush_text();
+            $chunk = function_exists('render_block') ? (string) render_block($block) : '';
+            if (function_exists('do_shortcode')) {
+                $chunk = (string) do_shortcode($chunk);
+            }
+            echo $chunk;
+            continue;
+        }
+
+        $chunk = function_exists('render_block') ? (string) render_block($block) : '';
+
+        // Синхронизируемый паттерн может содержать как полноширинные секции, так и обычный текст.
+        if ($name === 'core/block' && preg_match('/^\s*<(?:section|nav)\b/i', $chunk)) {
+            $flush_text();
+            if (function_exists('do_shortcode')) {
+                $chunk = (string) do_shortcode($chunk);
+            }
+            echo $chunk;
+            continue;
+        }
+
+        $text_buffer .= $chunk;
+    }
+
+    $flush_text();
 }
 
 /**

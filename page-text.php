@@ -3,7 +3,9 @@
 /**
  * Template Name: Text page
  *
- * Текстовая страница: секции-блоки. Набор блоков новой страницы —
+ * Текстовая страница: секции-блоки темы выводятся на всю ширину, а обычный текст
+ * и текстовые блоки редактора — в контейнере описания хаба
+ * (pages/sections/service-hub-description.php). Набор блоков новой страницы —
  * theme_get_text_page_block_template() (inc/blocks/page-templates.php).
  */
 
@@ -19,7 +21,11 @@ get_header();
 
   while (have_posts()) {
       the_post();
-      the_content();
+      if (function_exists('theme_render_text_page_content')) {
+          theme_render_text_page_content();
+      } else {
+          the_content();
+      }
   }
   ?>
 </main>

@@ -42,7 +42,9 @@
 
     rules.forEach(function (rule) {
       var names = Array.isArray(rule.names) ? rule.names : [];
-      var visible = rule.onlyOn ? template === rule.onlyOn : template !== rule.exceptOn;
+      var visible = rule.onlyOn
+        ? (Array.isArray(rule.onlyOn) ? rule.onlyOn.indexOf(template) !== -1 : template === rule.onlyOn)
+        : template !== rule.exceptOn;
 
       names.forEach(function (name) {
         var idx = allowed.indexOf(name);

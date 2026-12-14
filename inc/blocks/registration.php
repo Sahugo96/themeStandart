@@ -196,6 +196,16 @@ function theme_allowed_block_types($allowed_block_types, $editor_context)
     // Блоки тела статьи на других страницах не нужны.
     $allowed = array_diff($allowed, tolstenko_get_blog_content_block_names());
 
+    // На текстовой странице (page-text.php) разрешаем дополнительные текстовые блоки
+    // (изображения, таблицы, разделители) для оформления контента как в описании хаба.
+    if ($post instanceof WP_Post && function_exists('theme_is_text_page') && theme_is_text_page($post)) {
+        $allowed = array_merge($allowed, [
+            'core/image',
+            'core/table',
+            'core/separator',
+        ]);
+    }
+
     // Блоки страницы контактов — только на странице с шаблоном «Contacts page».
     // При смене шаблона в редакторе список обновляет assets/js/editor-contacts-blocks.js.
     $is_contacts_page = $post instanceof WP_Post && function_exists('theme_is_contacts_page') && theme_is_contacts_page($post);
