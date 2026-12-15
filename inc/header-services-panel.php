@@ -268,19 +268,12 @@ function tolstenko_wrap_header_services_panel_html(string $tabs_html, string $pa
         $cta_text = __('Оставьте заявку — подберём услугу под ваши задачи.', 'tolstenko-theme');
     }
 
-    if (!is_array($cta_btn) || empty($cta_btn['url'])) {
-        $cta_btn = [
-            'url'    => '#modal',
-            'title'  => __('Связаться с нами', 'tolstenko-theme'),
-            'target' => '',
-        ];
-    } else {
-        $cta_btn = [
-            'url'    => (string) $cta_btn['url'],
-            'title'  => trim((string) ($cta_btn['title'] ?? '')) ?: __('Связаться с нами', 'tolstenko-theme'),
-            'target' => (string) ($cta_btn['target'] ?? ''),
-        ];
-    }
+    $cta_btn_raw = is_array($cta_btn) ? $cta_btn : [];
+    $cta_btn = [
+        'url'    => trim((string) ($cta_btn_raw['url'] ?? '')) ?: '#modal',
+        'title'  => trim((string) ($cta_btn_raw['title'] ?? '')) ?: __('Связаться с нами', 'tolstenko-theme'),
+        'target' => trim((string) ($cta_btn_raw['target'] ?? '')),
+    ];
 
     ob_start();
     ?>

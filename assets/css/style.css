@@ -22474,6 +22474,60 @@ body:has(> #wpadminbar) .header {
   text-transform: none;
 }
 
+.single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents {
+  position: relative;
+  overflow: hidden;
+  max-height: 124.031vw;
+}
+@media (min-width: 992px) {
+  .single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents {
+    max-height: 37.5vw;
+  }
+}
+@media (min-width: 1441px) {
+  .single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents {
+    max-height: 25vw;
+  }
+}
+.single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 31.008vw;
+  background: -webkit-gradient(linear, left top, left bottom, from(rgba(22, 34, 45, 0)), to(var(--dark-bg-plank-color)));
+  background: linear-gradient(180deg, rgba(22, 34, 45, 0) 0%, var(--dark-bg-plank-color) 100%);
+  pointer-events: none;
+  -webkit-transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease;
+}
+@media (min-width: 992px) {
+  .single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents::after {
+    height: 9.375vw;
+  }
+}
+@media (min-width: 1441px) {
+  .single-blog--hub-description .single-blog__hub-wrap .single-blog__content-contents::after {
+    height: 6.25vw;
+  }
+}
+.single-blog--hub-description .single-blog__hub-wrap.is-expanded .single-blog__content-contents, .single-blog--hub-description .single-blog__hub-wrap.is-short .single-blog__content-contents {
+  max-height: none;
+}
+.single-blog--hub-description .single-blog__hub-wrap.is-expanded .single-blog__content-contents::after, .single-blog--hub-description .single-blog__hub-wrap.is-short .single-blog__content-contents::after {
+  opacity: 0;
+  visibility: hidden;
+}
+.single-blog--hub-description .single-blog__hub-wrap.is-expanded .single-blog__hub-more svg {
+  -webkit-transform: scaleY(-1);
+      -ms-transform: scaleY(-1);
+          transform: scaleY(-1);
+}
+.single-blog--hub-description .single-blog__hub-wrap.is-short .single-blog__hub-more {
+  display: none;
+}
+
 .comments__inner {
   display: -webkit-box;
   display: -ms-flexbox;
