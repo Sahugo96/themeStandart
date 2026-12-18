@@ -1314,7 +1314,7 @@ body:has(> #wpadminbar) .header {
 @media (min-width: 992px) {
   .header__bar {
     grid-gap: 0.781vw;
-    height: 7.813vw;
+    height: 6.25vw;
     margin: 0 -3.125vw;
     padding: 0 3.125vw;
     border-radius: 2.344vw;
@@ -1325,7 +1325,7 @@ body:has(> #wpadminbar) .header {
 @media (min-width: 1441px) {
   .header__bar {
     grid-gap: 0.521vw;
-    height: 5.208vw;
+    height: 4.167vw;
     margin: 0 -2.083vw;
     padding: 0 2.083vw;
     border-radius: 1.563vw;
@@ -1362,6 +1362,7 @@ body:has(> #wpadminbar) .header {
         -ms-flex: none;
             flex: none;
     width: auto;
+    height: 3.906vw;
     color: var(--main-text-color);
   }
   .header__bottom-service svg {
@@ -1371,6 +1372,9 @@ body:has(> #wpadminbar) .header {
   }
 }
 @media (min-width: 1441px) {
+  .header__bottom-service {
+    height: 2.604vw;
+  }
   .header__bottom-service svg {
     width: 1.042vw;
     height: 1.042vw;
@@ -1401,14 +1405,14 @@ body:has(> #wpadminbar) .header {
 }
 @media (min-width: 992px) {
   .header__round {
-    width: 4.688vw;
-    height: 4.688vw;
+    width: 3.906vw;
+    height: 3.906vw;
   }
 }
 @media (min-width: 1441px) {
   .header__round {
-    width: 3.125vw;
-    height: 3.125vw;
+    width: 2.604vw;
+    height: 2.604vw;
   }
 }
 .header__round svg {
@@ -1545,11 +1549,11 @@ body:has(> #wpadminbar) .header {
   -webkit-box-flex: 1;
       -ms-flex: 1 1 auto;
           flex: 1 1 auto;
-  height: 4.688vw;
+  height: 3.906vw;
 }
 @media (min-width: 1441px) {
   .header__search.is-open .header-search-form {
-    height: 3.125vw;
+    height: 2.604vw;
   }
 }
 .header__search.is-open + .header__nav {
@@ -1629,12 +1633,14 @@ body:has(> #wpadminbar) .header {
   .header__modal-btn {
     padding-left: 2.344vw;
     padding-right: 2.344vw;
+    height: 3.906vw;
   }
 }
 @media (min-width: 1441px) {
   .header__modal-btn {
     padding-left: 1.563vw;
     padding-right: 1.563vw;
+    height: 2.604vw;
   }
 }
 .header__modal-btn svg.header__btn-arrow {
@@ -1863,23 +1869,6 @@ body:has(> #wpadminbar) .header {
       -ms-transform: rotate(-45deg);
           transform: rotate(-45deg);
 }
-.header.scroll:not(.active) .header__top {
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  overflow: hidden;
-}
-@media (min-width: 992px) {
-  .header.scroll:not(.active) .header__bar {
-    height: 6.641vw;
-  }
-}
-@media (min-width: 1441px) {
-  .header.scroll:not(.active) .header__bar {
-    height: 4.427vw;
-  }
-}
-
 .lang {
   display: -webkit-box;
   display: -ms-flexbox;

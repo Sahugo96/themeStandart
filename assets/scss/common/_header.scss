@@ -264,7 +264,7 @@
     background-color: var(--dark-bg-plank-color);
     @media (min-width: $desk) {
       grid-gap: vw(10px, $desktop);
-      height: vw(100px, $desktop);
+      height: vw(80px, $desktop);
       margin: 0 vw(-40px, $desktop);
       padding: 0 vw(40px, $desktop);
       border-radius: vw(30px, $desktop);
@@ -272,7 +272,7 @@
     }
     @media (min-width: $desk_large) {
       grid-gap: vw(10px, $desktop_large);
-      height: vw(100px, $desktop_large);
+      height: vw(80px, $desktop_large);
       margin: 0 vw(-40px, $desktop_large);
       padding: 0 vw(40px, $desktop_large);
       border-radius: vw(30px, $desktop_large);
@@ -300,6 +300,7 @@
       display: flex;
       flex: none;
       width: auto;
+      height: vw(50px, $desktop);
       color: var(--main-text-color);
       svg {
         width: vw(20px, $desktop);
@@ -308,6 +309,7 @@
       }
     }
     @media (min-width: $desk_large) {
+      height: vw(50px, $desktop_large);
       svg {
         width: vw(20px, $desktop_large);
         height: vw(20px, $desktop_large);
@@ -330,12 +332,12 @@
     cursor: pointer;
     transition: border-color 0.3s linear;
     @media (min-width: $desk) {
-      width: vw(60px, $desktop);
-      height: vw(60px, $desktop);
+      width: vw(50px, $desktop);
+      height: vw(50px, $desktop);
     }
     @media (min-width: $desk_large) {
-      width: vw(60px, $desktop_large);
-      height: vw(60px, $desktop_large);
+      width: vw(50px, $desktop_large);
+      height: vw(50px, $desktop_large);
     }
     svg {
       width: vw(20px, $mobile);
@@ -453,9 +455,9 @@
     .header-search-form {
       position: relative;
       flex: 1 1 auto;
-      height: vw(60px, $desktop);
+      height: vw(50px, $desktop);
       @media (min-width: $desk_large) {
-        height: vw(60px, $desktop_large);
+        height: vw(50px, $desktop_large);
       }
     }
   }
@@ -516,10 +518,12 @@
     @media (min-width: $desk) {
       padding-left: vw(30px, $desktop);
       padding-right: vw(30px, $desktop);
+      height: vw(50px, $desktop);
     }
     @media (min-width: $desk_large) {
       padding-left: vw(30px, $desktop_large);
       padding-right: vw(30px, $desktop_large);
+      height: vw(50px, $desktop_large);
     }
     svg.header__btn-arrow {
       fill: none;
@@ -732,19 +736,10 @@
   &.scroll:not(.active) {
 
     .header__top {
-      max-height: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      overflow: hidden;
-    }
-
-    .header__bar {
-      @media (min-width: $desk) {
-        height: vw(85px, $desktop);
-      }
-      @media (min-width: $desk_large) {
-        height: vw(85px, $desktop_large);
-      }
+      // max-height: 0;
+      // padding-top: 0;
+      // padding-bottom: 0;
+      // overflow: hidden;
     }
   }
 }
