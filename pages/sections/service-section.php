@@ -125,7 +125,10 @@ $section_query = new WP_Query(theme_get_services_slider_query_args([
         <div class="splide__track">
           <div class="service-section__splide-list splide__list">
             <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
-              <?php get_template_part('pages/sections/partials/service-card', null, ['taxonomy' => $taxonomy]); ?>
+              <?php get_template_part('pages/sections/partials/services-card', null, [
+                'taxonomy' => $taxonomy,
+                'class'    => 'splide__slide fade-in-element',
+              ]); ?>
             <?php endwhile; ?>
           </div>
         </div>

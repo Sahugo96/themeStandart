@@ -21,3 +21,4 @@ foreach (['stats', 'steps'] as $key) {
 set_query_var('quiz_data', theme_sc_merge_term_data('quiz', $quiz_data));
 
 get_template_part('pages/sections/quiz');
+set_query_var('quiz_data', []);

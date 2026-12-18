@@ -8,3 +8,4 @@ set_query_var('blog_more_data', theme_sc_merge_term_data('blog-more', [
 ]));
 
 get_template_part('pages/sections/blog-more');
+set_query_var('blog_more_data', []);

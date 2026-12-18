@@ -360,12 +360,9 @@ function theme_settings_overlay( $base, $full ) {
 	if ( $full === null ) {
 		return $base;
 	}
-	if ( $full === '' && is_string( $base ) ) {
-		return $base;
-	}
 	if ( is_array( $full ) && theme_settings_is_list( $full ) ) {
 		if ( $full === array() ) {
-			return $base !== null ? $base : $full;
+			return array();
 		}
 		$base = is_array( $base ) && theme_settings_is_list( $base ) ? $base : array();
 		$out  = array();
@@ -393,12 +390,21 @@ function theme_settings_overlay( $base, $full ) {
  * @param array    $data        Полные (санитизированные) данные из формы.
  * @param string[] $shared_keys Общие для языков ключи.
  */
-function theme_settings_save_translation( $base_option, $lang, $data, $shared_keys ) {
+function theme_settings_save_translation( $base_option, $lang, $data, $shared_keys, $merge_existing = false ) {
 	// Перевод хранится целиком (кроме общих для языков ключей): после сохранения вкладки языка
 	// его значения больше не зависят от правок основного языка.
-	$full = theme_settings_strip_keys( is_array( $data ) ? $data : array(), $shared_keys );
+	// При $merge_existing = true сохраняем секции других страниц настроек, живущие в той же опции.
+	$option_name = theme_settings_option_name( $base_option, $lang );
+	$full        = theme_settings_strip_keys( is_array( $data ) ? $data : array(), $shared_keys );
+	if ( $merge_existing ) {
+		$prev = get_option( $option_name, array() );
+		if ( is_array( $prev ) ) {
+			unset( $prev[ THEME_SETTINGS_FULL_MARK ] );
+			$full = array_merge( $prev, $full );
+		}
+	}
 	$full[ THEME_SETTINGS_FULL_MARK ] = 1;
-	update_option( theme_settings_option_name( $base_option, $lang ), $full, false );
+	update_option( $option_name, $full, false );
 }
 
 /**

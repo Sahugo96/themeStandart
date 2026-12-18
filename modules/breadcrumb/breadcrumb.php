@@ -62,14 +62,14 @@ if (!function_exists('render_breadcrumb_ancestors')) {
 
     <?php elseif (is_tax()) :
         $current_term = get_queried_object();
-        $post_type = get_query_var('post_type');
-
-        $archive_link = $post_type ? get_post_type_archive_link($post_type) : '';
-        $post_type_obj = $post_type ? get_post_type_object($post_type) : null;
-        $archive_name = $post_type_obj ? $post_type_obj->labels->name : '';
+        $archive = function_exists('theme_breadcrumb_tax_archive')
+            ? theme_breadcrumb_tax_archive($current_term)
+            : ['url' => '', 'text' => ''];
+        $archive_link = $archive['url'];
+        $archive_name = $archive['text'];
     ?>
 
-        <?php if ($archive_link) : ?>
+        <?php if ($archive_link && $archive_name !== '') : ?>
         <!-- Ссылка на архив -->
         <div class="breadcrumbs__item">
             <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">

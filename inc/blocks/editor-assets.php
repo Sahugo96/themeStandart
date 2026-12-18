@@ -207,6 +207,10 @@ function theme_enqueue_template_blocks_editor_script(): void
                 'names'   => ['my-theme/blog-tiles'],
                 'onlyOn'  => 'archive-blog.php',
             ],
+            [
+                'names'   => ['core/image', 'core/table', 'core/separator'],
+                'onlyOn'  => ['page-text.php', 'page-document.php'],
+            ],
         ],
     ]);
 }

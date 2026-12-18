@@ -17,6 +17,13 @@ get_header();
 
   theme_render_breadcrumb();
   theme_output_service_page_blocks();
+
+  // Фолбэк: если на странице «Услуги» нет блока my-theme/faq, всё равно выводим описание хаба.
+  if ( function_exists( 'theme_render_service_hub_description' ) ) {
+      theme_render_service_hub_description( $sc_term instanceof WP_Term ? $sc_term : null );
+  }
+
+  set_query_var( 'tolstenko_service_category_term', null );
   ?>
 </main>
 

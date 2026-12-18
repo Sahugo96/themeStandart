@@ -88,7 +88,7 @@ $card_args = [
         <?php endif; ?>
 
         <?php if ($title !== '') : ?>
-          <h2 class="services__title section-title"><?= wp_kses_post($title); ?></h2>
+          <h1 class="services__title section-title"><?= wp_kses_post($title); ?></h1>
         <?php endif; ?>
 
         <?php if ($text !== '') : ?>

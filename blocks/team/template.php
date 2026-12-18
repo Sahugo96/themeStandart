@@ -9,3 +9,4 @@ set_query_var('team_data', theme_sc_merge_term_data('team', [
 ]));
 
 get_template_part('pages/sections/team');
+set_query_var('team_data', []);

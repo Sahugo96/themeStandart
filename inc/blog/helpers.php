@@ -400,53 +400,128 @@ function tolstenko_blog_sanitize_comments( array $rows ) {
  * @param string $parent_id Id корня или ответа (пусто = новый корень).
  * @return string|false Id нового комментария или false.
  */
+/**
+ * Выполнить операцию изменения комментариев статьи под advisory-блокировкой MySQL
+ * (GET_LOCK/RELEASE_LOCK), чтобы параллельные одобрения не перезаписывали blog_comments.
+ * Поддерживает повторный вход в том же PHP-процессе.
+ *
+ * @param int      $post_id  Target blog post ID.
+ * @param callable $callback Callback receiving no args.
+ * @param int      $timeout  Lock wait timeout in seconds.
+ * @return array{locked:bool,result:mixed}
+ */
+function tolstenko_blog_with_post_lock( $post_id, callable $callback, $timeout = 5 ) {
+	static $held = array();
+
+	$post_id   = (int) $post_id;
+	$lock_name = 'tolstenko_blog_cmt_' . $post_id;
+
+	if ( ! empty( $held[ $lock_name ] ) ) {
+		$held[ $lock_name ]++;
+		try {
+			return array(
+				'locked' => true,
+				'result' => $callback(),
+			);
+		} finally {
+			$held[ $lock_name ]--;
+		}
+	}
+
+	global $wpdb;
+	$use_db_lock = is_object( $wpdb ) && method_exists( $wpdb, 'get_var' ) && method_exists( $wpdb, 'prepare' );
+
+	if ( $use_db_lock ) {
+		$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_name, (int) $timeout ) );
+		if ( (string) $acquired !== '1' ) {
+			return array(
+				'locked' => false,
+				'result' => false,
+			);
+		}
+	}
+
+	$held[ $lock_name ] = 1;
+	try {
+		if ( function_exists( 'wp_cache_delete' ) && $post_id > 0 ) {
+			wp_cache_delete( $post_id, 'post_meta' );
+		}
+		return array(
+			'locked' => true,
+			'result' => $callback(),
+		);
+	} finally {
+		$held[ $lock_name ]--;
+		if ( $held[ $lock_name ] <= 0 ) {
+			unset( $held[ $lock_name ] );
+			if ( $use_db_lock ) {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
+			}
+		}
+	}
+}
+
 function tolstenko_append_blog_comment( $post_id, array $item, $parent_id = '' ) {
 	$post_id = (int) $post_id;
 	if ( ! $post_id || ! get_post( $post_id ) ) {
 		return false;
 	}
 
-	$comments = tolstenko_blog_ensure_post_comment_ids( $post_id );
+	$locked_run = tolstenko_blog_with_post_lock(
+		$post_id,
+		static function () use ( $post_id, $item, $parent_id ) {
+			$comments = tolstenko_blog_ensure_post_comment_ids( $post_id );
 
-	$used = array();
-	array_walk_recursive(
-		$comments,
-		static function ( $value, $key ) use ( &$used ) {
-			if ( $key === 'id' ) {
-				$id = tolstenko_blog_comment_normalize_id( $value );
-				if ( $id !== '' ) {
-					$used[ $id ] = true;
+			$used = array();
+			array_walk_recursive(
+				$comments,
+				static function ( $value, $key ) use ( &$used ) {
+					if ( $key === 'id' ) {
+						$id = tolstenko_blog_comment_normalize_id( $value );
+						if ( $id !== '' ) {
+							$used[ $id ] = true;
+						}
+					}
 				}
+			);
+
+			$sanitized = tolstenko_blog_sanitize_comments( array( $item ) );
+			if ( ! $sanitized ) {
+				return false;
 			}
+			$row       = $sanitized[0];
+			$row['id'] = tolstenko_blog_comment_unique_id( '', $used );
+
+			$parent_id = tolstenko_blog_comment_normalize_id( $parent_id );
+			if ( $parent_id !== '' ) {
+				$found = tolstenko_blog_find_comment( $comments, $parent_id );
+				if ( ! $found || $found['depth'] >= 2 ) {
+					return false;
+				}
+				if ( $found['kind'] === 'reply' ) {
+					unset( $row['replies'] );
+					$comments[ $found['root_index'] ]['replies'][ $found['reply_index'] ]['replies'][] = $row;
+				} else {
+					$comments[ $found['root_index'] ]['replies'][] = $row;
+				}
+			} else {
+				$comments[] = $row;
+			}
+
+			$updated = update_post_meta( $post_id, 'blog_comments', $comments );
+			if ( false === $updated ) {
+				return false;
+			}
+
+			return (string) $row['id'];
 		}
 	);
 
-	$sanitized = tolstenko_blog_sanitize_comments( array( $item ) );
-	if ( ! $sanitized ) {
+	if ( empty( $locked_run['locked'] ) ) {
 		return false;
 	}
-	$row       = $sanitized[0];
-	$row['id'] = tolstenko_blog_comment_unique_id( '', $used );
 
-	$parent_id = tolstenko_blog_comment_normalize_id( $parent_id );
-	if ( $parent_id !== '' ) {
-		$found = tolstenko_blog_find_comment( $comments, $parent_id );
-		if ( ! $found || $found['depth'] >= 2 ) {
-			return false;
-		}
-		if ( $found['kind'] === 'reply' ) {
-			unset( $row['replies'] );
-			$comments[ $found['root_index'] ]['replies'][ $found['reply_index'] ]['replies'][] = $row;
-		} else {
-			$comments[ $found['root_index'] ]['replies'][] = $row;
-		}
-	} else {
-		$comments[] = $row;
-	}
-
-	update_post_meta( $post_id, 'blog_comments', $comments );
-
-	return (string) $row['id'];
+	return $locked_run['result'];
 }
 
 /**

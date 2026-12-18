@@ -16,3 +16,4 @@ set_query_var('services_slider_data', theme_sc_merge_term_data('services-slider'
 ]));
 
 get_template_part('pages/sections/services-slider');
+set_query_var('services_slider_data', []);

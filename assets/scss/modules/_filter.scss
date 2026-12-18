@@ -2,36 +2,136 @@
   width: 100vw;
   padding: 0 vw(16px, $mobile);
   margin: vw(30px, $mobile) vw(-16px, $mobile);
-  overflow-x: auto;
-  overflow-x: scroll;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
-  scrollbar-width: none;
+  --filter-fade-clear: #{vw(22px, $mobile)};
+  --filter-fade: #{vw(54px, $mobile)};
+  overflow: visible;
   @media (min-width: $desk) {
+    --filter-fade-clear: #{vw(30px, $desktop)};
+    --filter-fade: #{vw(76px, $desktop)};
     padding: 0 vw(50px, $desktop);
     margin: vw(50px, $desktop) vw(-50px, $desktop);
   }
   @media (min-width: $desk_large) {
+    --filter-fade-clear: #{vw(30px, $desktop_large)};
+    --filter-fade: #{vw(76px, $desktop_large)};
     padding: 0 vw(50px, $desktop_large);
     margin: vw(50px, $desktop_large) vw(-50px, $desktop_large);
   }
-  &::-webkit-scrollbar {
-    display: none;
+
+  // Слайдер Splide для всех фильтров (инициализирует modules/filterSplideInit.js).
+  // Внешний вид стрелок — общие .splide__arrow и переменные --arrow-* из _splide.scss.
+  &__splide.splide {
+    position: relative;
+    visibility: visible;
+    min-width: 0;
+    max-width: 100%;
+    @media (min-width: $desk) {
+      flex: 0 1 auto;
+    }
+
+    .splide__track {
+      overflow: hidden;
+      position: relative;
+      z-index: 0;
+    }
+
+    .splide__track--draggable {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .splide__list {
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      width: auto;
+      grid-gap: 0;
+      gap: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible;
+    }
+
+    .splide__slide {
+      backface-visibility: hidden;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .splide__arrows {
+      position: static;
+      width: auto;
+      pointer-events: none;
+    }
+
+    .splide__arrow {
+      width: vw(36px, $mobile);
+      height: vw(36px, $mobile);
+      @media (min-width: $desk) {
+        width: vw(48px, $desktop);
+        height: vw(48px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        width: vw(48px, $desktop_large);
+        height: vw(48px, $desktop_large);
+      }
+
+      svg {
+        width: vw(16px, $mobile);
+        @media (min-width: $desk) {
+          width: vw(20px, $desktop);
+        }
+        @media (min-width: $desk_large) {
+          width: vw(20px, $desktop_large);
+        }
+      }
+    }
+
+    .splide__arrow--prev {
+      left: 0;
+      transform: translateY(-50%);
+    }
+
+    .splide__arrow--next {
+      right: 0;
+      transform: translateY(-50%);
+    }
+
+    // Мягкое затухание края только с той стороны, где активна стрелка (без сдвига макета).
+    &.is-overflow:has(.splide__arrow--next:not(:disabled)) .splide__track {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--filter-fade)), transparent calc(100% - var(--filter-fade-clear)));
+    }
+    &.is-overflow:has(.splide__arrow--prev:not(:disabled)) .splide__track {
+      mask-image: linear-gradient(to right, transparent var(--filter-fade-clear), #000 var(--filter-fade));
+    }
+    &.is-overflow:has(.splide__arrow--prev:not(:disabled)):has(.splide__arrow--next:not(:disabled)) .splide__track {
+      mask-image: linear-gradient(to right, transparent var(--filter-fade-clear), #000 var(--filter-fade), #000 calc(100% - var(--filter-fade)), transparent calc(100% - var(--filter-fade-clear)));
+    }
   }
-  
-  
+
   &__form {
     display: flex;
     align-items: center;
+    flex-wrap: nowrap;
     grid-gap: vw(10px, $mobile);
-    width: min-content;
+    width: auto;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
     @media (min-width: $desk) {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       width: auto;
       grid-gap: vw(10px, $desktop);
     }
     @media (min-width: $desk_large) {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       width: auto;
       grid-gap: vw(10px, $desktop_large);
     }
@@ -120,7 +220,7 @@
 .filter--tabs {
   --filter-panel-bg: var(--white-opa-50-color);
   --filter-border: var(--additional-gray-30-color);
-  --filter-color: var(--gray-30-color);
+  --filter-color: var(--additional-gray-color);
   --filter-active-color: var(--white-color);
 
   display: flex;
@@ -157,10 +257,7 @@
     &::-webkit-scrollbar {
       display: none;
     }
-    @media (min-width: $desk) {
-      flex-wrap: wrap;
-      overflow: visible;
-    }
+
   }
 
   .filter__link {
@@ -256,11 +353,10 @@
       min-width: vw(18px, $desktop_large);
     }
   }
+  &--tabs.filter--dark {
+    --filter-panel-bg: var(--super-dark-bg-color);
+    --filter-border: var(--white-opa-20-color);
+    --filter-color: var(--additional-gray-color);
+  }
 }
 
-// Тёмный вариант табов (страница поиска и другие тёмные секции).
-.filter--tabs.filter--dark {
-  --filter-panel-bg: var(--super-dark-bg-color);
-  --filter-border: var(--white-opa-20-color);
-  --filter-color: var(--additional-gray-color);
-}

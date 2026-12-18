@@ -11,6 +11,8 @@ require_once(dirname(__FILE__) . '/inc/teammate.php');
 require_once(dirname(__FILE__) . '/inc/enqueue.php');
 //Базовые настройки
 require_once(dirname(__FILE__) . '/inc/base.php');
+// Панель «Услуги» в шапке (#header-services-panel)
+require_once get_template_directory() . '/inc/header-services-panel.php';
 //svg-fix
 require_once(dirname(__FILE__) . '/inc/svg-fix.php');
 
@@ -46,6 +48,7 @@ require_once get_template_directory() . '/inc/case-metabox.php';
 require_once get_template_directory() . '/inc/review-metabox.php';
 require_once get_template_directory() . '/inc/blog-metabox.php';
 require_once get_template_directory() . '/inc/service-metabox.php';
+require_once get_template_directory() . '/inc/seo-empty-services.php';
 require_once get_template_directory() . '/inc/primary-term-metabox.php';
 // Рубрики услуг: поля блоков страницы-хаба (табы в редакторе терма + терм-мета)
 require_once get_template_directory() . '/inc/service-category-blocks-fields.php';

@@ -131,7 +131,7 @@ function tolstenko_contact_data_shared_keys() {
 		'phone_ico', 'whatsapp_ico', 'telegram_ico', 'vk_ico',
 		'logo_header', 'logo_footer',
 		'socials', 'socials_rgb', 'header_btn_url',
-		'header_services_menu', 'header_services_right_title', 'header_services_right_text', 'header_services_right_link',
+		'header_services_menu',
 	);
 }
 
@@ -324,7 +324,7 @@ function tolstenko_sanitize_contact_data( $raw ) {
 	$base['header_btn_text']     = sanitize_text_field( (string) ( $raw['header_btn_text'] ?? '' ) );
 	$base['header_btn_url']      = esc_url_raw( trim( (string) ( $raw['header_btn_url'] ?? '' ) ) );
 
-	// Панель услуг в шапке: на этой странице её полей нет — сохраняем как есть.
+	// Панель услуг в шапке: меню на этой странице не редактируется (сохраняем как есть), правый блок — в карточке «Шапка».
 	$base['header_services_menu']        = tolstenko_sanitize_contact_services_menu( $raw['header_services_menu'] ?? array() );
 	$base['header_services_right_title'] = sanitize_text_field( (string) ( $raw['header_services_right_title'] ?? '' ) );
 	$base['header_services_right_text']  = sanitize_textarea_field( (string) ( $raw['header_services_right_text'] ?? '' ) );
@@ -565,12 +565,16 @@ function tolstenko_handle_save_contact_data() {
 	$lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
 	$is_translation = function_exists( 'theme_settings_is_translation' ) && theme_settings_is_translation( $lang );
 
-	// Поля панели услуг на этой форме не редактируются — берём сохранённые значения.
+	// Меню панели услуг и target ссылки на этой форме не редактируются — берём сохранённые значения.
 	$saved = $is_translation ? theme_settings_get_saved( TOLSTENKO_CONTACT_DATA_OPTION, $lang ) : get_option( TOLSTENKO_CONTACT_DATA_OPTION, array() );
 	if ( is_array( $saved ) ) {
-		foreach ( array( 'header_services_menu', 'header_services_right_title', 'header_services_right_text', 'header_services_right_link' ) as $key ) {
-			if ( ! isset( $raw[ $key ] ) && isset( $saved[ $key ] ) ) {
-				$raw[ $key ] = $saved[ $key ];
+		if ( ! isset( $raw['header_services_menu'] ) && isset( $saved['header_services_menu'] ) ) {
+			$raw['header_services_menu'] = $saved['header_services_menu'];
+		}
+		if ( isset( $raw['header_services_right_link'] ) && is_array( $raw['header_services_right_link'] ) && ! isset( $raw['header_services_right_link']['target'] ) ) {
+			$saved_link = is_array( $saved['header_services_right_link'] ?? null ) ? $saved['header_services_right_link'] : array();
+			if ( isset( $saved_link['target'] ) ) {
+				$raw['header_services_right_link']['target'] = $saved_link['target'];
 			}
 		}
 	}
@@ -919,6 +923,21 @@ function tolstenko_render_contact_data_admin_page() {
 				<div class="row">
 					<label for="tolstenko-cd-header-services-btn"><?php esc_html_e( 'Кнопка панели услуг', 'tolstenko-theme' ); ?></label>
 					<input type="text" id="tolstenko-cd-header-services-btn" name="tolstenko_contact_data[header_services_btn]" value="<?php echo esc_attr( $data['header_services_btn'] ); ?>" placeholder="Все услуги">
+				</div>
+				<div class="row">
+					<label for="tolstenko-cd-header-services-right-title"><?php esc_html_e( 'Панель услуг — заголовок справа', 'tolstenko-theme' ); ?></label>
+					<input type="text" id="tolstenko-cd-header-services-right-title" name="tolstenko_contact_data[header_services_right_title]" value="<?php echo esc_attr( $data['header_services_right_title'] ); ?>" placeholder="Помочь с выбором?">
+				</div>
+				<div class="row">
+					<label for="tolstenko-cd-header-services-right-text"><?php esc_html_e( 'Панель услуг — текст справа', 'tolstenko-theme' ); ?></label>
+					<textarea id="tolstenko-cd-header-services-right-text" name="tolstenko_contact_data[header_services_right_text]" rows="2" placeholder="Оставьте заявку — подберём услугу под ваши задачи."><?php echo esc_textarea( $data['header_services_right_text'] ); ?></textarea>
+				</div>
+				<div class="row">
+					<label for="tolstenko-cd-header-services-right-btn-title"><?php esc_html_e( 'Панель услуг — кнопка справа: текст и ссылка (пусто = #modal)', 'tolstenko-theme' ); ?></label>
+					<div class="tolstenko-cd-link-row">
+						<input type="text" id="tolstenko-cd-header-services-right-btn-title" name="tolstenko_contact_data[header_services_right_link][title]" value="<?php echo esc_attr( (string) ( $data['header_services_right_link']['title'] ?? '' ) ); ?>" placeholder="Связаться с нами">
+						<input type="text" name="tolstenko_contact_data[header_services_right_link][url]" value="<?php echo esc_attr( (string) ( $data['header_services_right_link']['url'] ?? '' ) ); ?>" placeholder="#modal">
+					</div>
 				</div>
 				<div class="row">
 					<label for="tolstenko-cd-header-btn-text"><?php esc_html_e( 'Кнопка справа: текст и ссылка (пусто = #modal)', 'tolstenko-theme' ); ?></label>

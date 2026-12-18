@@ -13,3 +13,4 @@ set_query_var('programs_data', theme_sc_merge_term_data('programs', [
 ]));
 
 get_template_part('pages/sections/programs');
+set_query_var('programs_data', []);

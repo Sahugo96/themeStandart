@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Блок «Слайдер рубрик услуг» (my-theme/services-terms-slider) — 1в1 со «Слайдером услуг»,
- * только вместо выбора услуг — карточки рубрик service_cat (данные — из терм-меты рубрики).
+ * на «Все решения» выводятся карточки рубрик service_cat (из терм-меты), по клику на рубрику в фильтре — её услуги.
  * В блоке задаются только подзаголовок, заголовок (HTML) и текст под заголовком.
  */
 
@@ -17,3 +17,4 @@ set_query_var('services_terms_slider_data', [
 ]);
 
 get_template_part('pages/sections/services-cats-slider');
+set_query_var('services_terms_slider_data', []);

@@ -4,12 +4,15 @@ add_action('wp_ajax_filter_blog_page', 'handle_blog_page_filter');
 add_action('wp_ajax_nopriv_filter_blog_page', 'handle_blog_page_filter');
 
 function handle_blog_page_filter() {
-    $category = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : '';
-    $paged = isset($_POST['paged']) ? intval($_POST['paged']) : 1;
-    
+    $category = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
+    $paged = max(1, isset($_POST['paged']) ? intval($_POST['paged']) : 1);
+    $default_per_page = max(1, (int) get_option('posts_per_page', 9));
+    $posts_per_page = isset($_POST['posts_per_page']) ? max(1, min(24, (int) $_POST['posts_per_page'])) : $default_per_page;
+
     $args = [
         'post_type'      => 'blog',
-        'posts_per_page' => 2,
+        'post_status'    => 'publish',
+        'posts_per_page' => $posts_per_page,
         'paged'          => $paged,
         'order'          => 'DESC',
     ];

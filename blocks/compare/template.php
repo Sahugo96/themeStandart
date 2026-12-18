@@ -12,3 +12,4 @@ set_query_var('compare_data', theme_sc_merge_term_data('compare', [
 ]));
 
 get_template_part('pages/sections/compare');
+set_query_var('compare_data', []);

@@ -120,6 +120,7 @@ add_action('after_setup_theme', function () {
         'header_bar' => __('Шапка — плашка (рядом с поиском)', 'tolstenko-theme'),
         'footer_menu_1' => __('Футер — колонка 1 (Услуги)', 'tolstenko-theme'),
         'footer_menu_2' => __('Футер — колонка 2 (О нас)', 'tolstenko-theme'),
+        'header_services' => __('Услуги — мегаменю в шапке', 'tolstenko-theme'),
     ]);
 });
 

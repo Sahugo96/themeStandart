@@ -220,8 +220,8 @@ function theme_sc_category_blocks_config(): array {
 					'type'      => 'rows',
 					'label'     => 'Вопросы и ответы',
 					'subfields' => [
-						'question' => [ 'type' => 'text', 'label' => 'Вопрос' ],
-						'answer'   => [ 'type' => 'textarea', 'label' => 'Ответ (HTML)' ],
+						'quest'  => [ 'type' => 'text', 'label' => 'Вопрос' ],
+						'unswer' => [ 'type' => 'textarea', 'label' => 'Ответ (HTML)' ],
 					],
 				],
 			],
@@ -478,10 +478,26 @@ function theme_service_category_blocks_fields( $term ) {
 				<textarea id="theme-sc-card-text" name="tolstenko_sc_card[text]" rows="3"><?php echo esc_textarea( (string) ( $card_meta['text'] ?? '' ) ); ?></textarea>
 			</div>
 
+			<?php
+			$card_price            = (string) ( $card_meta['price'] ?? '' );
+			$card_default_prefix   = function_exists( 'theme_get_service_card_default_price_prefix' )
+				? theme_get_service_card_default_price_prefix()
+				: 'от';
+			$card_has_price_prefix = array_key_exists( 'price_prefix', $card_meta );
+			$card_price_prefix     = $card_has_price_prefix
+				? (string) $card_meta['price_prefix']
+				: ( trim( $card_price ) !== '' ? $card_default_prefix : '' );
+			?>
 			<div class="theme-sc-field">
-				<label for="theme-sc-card-price"><strong><?php esc_html_e( 'Стоимость', 'tolstenko-theme' ); ?></strong></label>
-				<input type="text" id="theme-sc-card-price" name="tolstenko_sc_card[price]" value="<?php echo esc_attr( (string) ( $card_meta['price'] ?? '' ) ); ?>" placeholder="12 000 $">
-				<p class="description"><?php esc_html_e( 'Выводится как «от 12 000 $». Пусто = строка не выводится.', 'tolstenko-theme' ); ?></p>
+				<label for="theme-sc-card-price"><strong><?php esc_html_e( 'Выделенная цена', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-price" name="tolstenko_sc_card[price]" value="<?php echo esc_attr( $card_price ); ?>" placeholder="12 000 $">
+				<p class="description"><?php esc_html_e( 'Выводится акцентным цветом (например «12 000 $» или «по запросу»). Если пусто и текст до выделения пуст — строка не выводится.', 'tolstenko-theme' ); ?></p>
+			</div>
+
+			<div class="theme-sc-field">
+				<label for="theme-sc-card-price-prefix"><strong><?php esc_html_e( 'Текст до выделения', 'tolstenko-theme' ); ?></strong></label>
+				<input type="text" id="theme-sc-card-price-prefix" name="tolstenko_sc_card[price_prefix]" value="<?php echo esc_attr( $card_price_prefix ); ?>" placeholder="<?php echo esc_attr( $card_default_prefix ); ?>">
+				<p class="description"><?php esc_html_e( 'Выводится перед выделенной ценой (например «от»). Оставьте пустым, чтобы не выводить текст перед ценой.', 'tolstenko-theme' ); ?></p>
 			</div>
 
 			<div class="theme-sc-field">
@@ -505,7 +521,8 @@ function theme_service_category_blocks_fields( $term ) {
 				<?php $first = true; ?>
 				<?php foreach ( $config as $slug => $block ) : ?>
 					<div class="theme-sc-panel<?php echo $first ? ' is-active' : ''; ?>" data-panel="<?php echo esc_attr( $slug ); ?>">
-						<?php theme_sc_render_block_fields( $slug, $block['fields'], $saved[ $slug ] ?? [] ); ?>
+						<input type="hidden" name="tolstenko_sc_present_blocks[]" value="<?php echo esc_attr( $slug ); ?>">
+						<?php theme_sc_render_block_fields( $slug, $block['fields'], theme_sc_normalize_block_saved( $slug, $saved[ $slug ] ?? [] ) ); ?>
 					</div>
 					<?php $first = false; ?>
 				<?php endforeach; ?>
@@ -666,6 +683,34 @@ function theme_sc_render_row( string $slug, string $key, string $index, array $s
 /**
  * Сохранение полей терма.
  */
+/**
+ * Нормализация сохранённых данных блока терма: переносит устаревшие ключи FAQ
+ * question/answer в quest/unswer, которые читает pages/sections/faq.php.
+ */
+function theme_sc_normalize_block_saved( string $slug, $block_data ): array {
+	if ( ! is_array( $block_data ) ) {
+		return [];
+	}
+
+	if ( $slug === 'faq' && ! empty( $block_data['items'] ) && is_array( $block_data['items'] ) ) {
+		foreach ( $block_data['items'] as $idx => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( ! isset( $row['quest'] ) && isset( $row['question'] ) ) {
+				$row['quest'] = $row['question'];
+			}
+			if ( ! isset( $row['unswer'] ) && isset( $row['answer'] ) ) {
+				$row['unswer'] = $row['answer'];
+			}
+			unset( $row['question'], $row['answer'] );
+			$block_data['items'][ $idx ] = $row;
+		}
+	}
+
+	return $block_data;
+}
+
 function theme_save_service_category_blocks_fields( $term_id ) {
 	if ( ! current_user_can( 'manage_categories' ) ) {
 		return;
@@ -674,12 +719,26 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 		return;
 	}
 
-	$raw    = isset( $_POST['tolstenko_sc_blocks'] ) ? wp_unslash( $_POST['tolstenko_sc_blocks'] ) : [];
-	$config = theme_sc_category_blocks_config();
-	$out    = [];
+	$raw      = isset( $_POST['tolstenko_sc_blocks'] ) && is_array( $_POST['tolstenko_sc_blocks'] ) ? wp_unslash( $_POST['tolstenko_sc_blocks'] ) : [];
+	$config   = theme_sc_category_blocks_config();
+	$existing = get_term_meta( $term_id, TOLSTENKO_SC_BLOCKS_META, true );
+	$out      = is_array( $existing ) ? $existing : [];
+
+	if ( isset( $_POST['tolstenko_sc_present_blocks'] ) && is_array( $_POST['tolstenko_sc_present_blocks'] ) ) {
+		$present_slugs = array_map( 'sanitize_key', wp_unslash( $_POST['tolstenko_sc_present_blocks'] ) );
+		$present_map   = array_flip( array_filter( $present_slugs ) );
+	} else {
+		$available   = theme_sc_get_service_page_block_slugs();
+		$fallback    = $available ? array_unique( array_merge( $available, array_keys( $raw ) ) ) : array_keys( $config );
+		$present_map = array_flip( $fallback );
+	}
 
 	foreach ( $config as $slug => $block ) {
-		$values = isset( $raw[ $slug ] ) && is_array( $raw[ $slug ] ) ? $raw[ $slug ] : [];
+		if ( ! isset( $present_map[ $slug ] ) ) {
+			continue;
+		}
+
+		$values    = isset( $raw[ $slug ] ) && is_array( $raw[ $slug ] ) ? $raw[ $slug ] : [];
 		$block_out = [];
 
 		foreach ( $block['fields'] as $key => $field ) {
@@ -730,6 +789,8 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 
 		if ( $block_out ) {
 			$out[ $slug ] = $block_out;
+		} else {
+			unset( $out[ $slug ] );
 		}
 	}
 
@@ -742,10 +803,11 @@ function theme_save_service_category_blocks_fields( $term_id ) {
 	// Карточка рубрики (слайдер рубрик услуг) — те же поля, что в метабоксе «Карточка услуги».
 	$card_raw = isset( $_POST['tolstenko_sc_card'] ) && is_array( $_POST['tolstenko_sc_card'] ) ? wp_unslash( $_POST['tolstenko_sc_card'] ) : [];
 	$card_out = array(
-		'image'       => isset( $card_raw['image'] ) ? (int) $card_raw['image'] : 0,
-		'text'        => sanitize_textarea_field( $card_raw['text'] ?? '' ),
-		'price'       => sanitize_text_field( $card_raw['price'] ?? '' ),
-		'consult_url' => function_exists( 'tolstenko_service_sanitize_link' )
+		'image'        => isset( $card_raw['image'] ) ? (int) $card_raw['image'] : 0,
+		'text'         => sanitize_textarea_field( $card_raw['text'] ?? '' ),
+		'price'        => sanitize_text_field( $card_raw['price'] ?? '' ),
+		'price_prefix' => sanitize_text_field( $card_raw['price_prefix'] ?? '' ),
+		'consult_url'  => function_exists( 'tolstenko_service_sanitize_link' )
 			? tolstenko_service_sanitize_link( $card_raw['consult_url'] ?? '' )
 			: esc_url_raw( trim( (string) ( $card_raw['consult_url'] ?? '' ) ) ),
 	);
@@ -771,7 +833,7 @@ function theme_save_service_category_blocks_fields( $term_id ) {
  * заголовок — название рубрики, ссылка «Подробнее» — страница рубрики.
  *
  * @param int|WP_Term $term_id Терм или его ID.
- * @return array{title: string, text: string, price: string, image_id: int, link: string, consult_url: string}|array{}
+ * @return array{title: string, text: string, price: string, price_prefix: string, has_price_prefix: bool, image_id: int, link: string, consult_url: string}|array{}
  */
 function theme_get_service_term_card_data( $term_id ): array {
 	$term = $term_id instanceof WP_Term ? $term_id : get_term( (int) $term_id );
@@ -787,13 +849,17 @@ function theme_get_service_term_card_data( $term_id ): array {
 
 	$consult_url = trim( (string) ( $meta['consult_url'] ?? '' ) );
 
+	$has_price_prefix = array_key_exists( 'price_prefix', $meta );
+
 	return array(
-		'title'       => (string) $term->name,
-		'text'        => trim( (string) ( $meta['text'] ?? '' ) ),
-		'price'       => trim( (string) ( $meta['price'] ?? '' ) ),
-		'image_id'    => (int) ( $meta['image'] ?? 0 ),
-		'link'        => $link,
-		'consult_url' => $consult_url !== '' ? $consult_url : '#modal',
+		'title'            => (string) $term->name,
+		'text'             => trim( (string) ( $meta['text'] ?? '' ) ),
+		'price'            => trim( (string) ( $meta['price'] ?? '' ) ),
+		'price_prefix'     => $has_price_prefix ? trim( (string) $meta['price_prefix'] ) : '',
+		'has_price_prefix' => $has_price_prefix,
+		'image_id'         => (int) ( $meta['image'] ?? 0 ),
+		'link'             => $link,
+		'consult_url'      => $consult_url !== '' ? $consult_url : '#modal',
 	);
 }
 
@@ -816,7 +882,9 @@ function theme_sc_merge_term_data( string $slug, array $data ): array {
 		return $data;
 	}
 
-	foreach ( $meta[ $slug ] as $key => $value ) {
+	$block_meta = theme_sc_normalize_block_saved( $slug, $meta[ $slug ] );
+
+	foreach ( $block_meta as $key => $value ) {
 		if ( is_array( $value ) ) {
 			if ( $value !== [] ) {
 				$data[ $key ] = $value;
@@ -833,4 +901,127 @@ function theme_sc_merge_term_data( string $slug, array $data ): array {
 	}
 
 	return $data;
+}
+/**
+ * Разрешаем в стандартном поле «Описание» рубрик услуг (service_cat) безопасный
+ * пост-HTML (заголовки, абзацы, списки, таблицы, изображения), сохраняя штатный
+ * wp_filter_kses для остальных таксономий.
+ *
+ * @param string $value    Текст описания терма.
+ * @param string $taxonomy Слаг таксономии.
+ * @return string
+ */
+function theme_sc_pre_term_description_kses( $value, $taxonomy = '' ) {
+	if ( $taxonomy === 'service_cat' ) {
+		return wp_filter_post_kses( $value );
+	}
+
+	return wp_filter_kses( $value );
+}
+
+function theme_sc_setup_term_description_kses(): void {
+	if ( has_filter( 'pre_term_description', 'wp_filter_kses' ) !== false ) {
+		remove_filter( 'pre_term_description', 'wp_filter_kses' );
+		add_filter( 'pre_term_description', 'theme_sc_pre_term_description_kses', 10, 2 );
+	}
+}
+add_action( 'init', 'theme_sc_setup_term_description_kses', 20 );
+add_action( 'set_current_user', 'theme_sc_setup_term_description_kses', 20 );
+
+/**
+ * Текущий терм хабовой страницы рубрики услуг (service_cat) или null вне хаба.
+ */
+function theme_sc_get_current_hub_term(): ?WP_Term {
+	$term = get_query_var( 'tolstenko_service_category_term' );
+	if ( $term instanceof WP_Term && $term->taxonomy === 'service_cat' ) {
+		return $term;
+	}
+
+	if ( function_exists( 'is_tax' ) && is_tax( 'service_cat' ) ) {
+		$queried = get_queried_object();
+		if ( $queried instanceof WP_Term && $queried->taxonomy === 'service_cat' ) {
+			return $queried;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * HTML-контент стандартного поля «Описание» рубрики услуг (service_cat).
+ * Поддерживает обычный текст (с абзацами), HTML и Gutenberg-блоки без
+ * прогона через the_content (чтобы сторонние плагины вроде wp-ulike не
+ * примешивали кнопки к описанию хаба).
+ */
+function theme_sc_get_hub_description_html( ?WP_Term $term = null ): string {
+	$term = $term instanceof WP_Term ? $term : theme_sc_get_current_hub_term();
+	if ( ! $term instanceof WP_Term || $term->taxonomy !== 'service_cat' ) {
+		return '';
+	}
+
+	$raw = trim( (string) $term->description );
+	if ( $raw === '' ) {
+		return '';
+	}
+
+	$is_blocks = function_exists( 'has_blocks' ) && function_exists( 'do_blocks' ) && has_blocks( $raw );
+	$html      = $is_blocks ? (string) do_blocks( $raw ) : $raw;
+
+	if ( function_exists( 'wptexturize' ) ) {
+		$html = (string) wptexturize( $html );
+	}
+
+	if ( ! $is_blocks && function_exists( 'wpautop' ) ) {
+		$html = (string) wpautop( $html );
+	}
+
+	if ( ! $is_blocks && function_exists( 'shortcode_unautop' ) ) {
+		$html = (string) shortcode_unautop( $html );
+	}
+
+	if ( function_exists( 'do_shortcode' ) ) {
+		$html = (string) do_shortcode( $html );
+	}
+
+	$html = function_exists( 'tolstenko_kses_html' ) ? (string) tolstenko_kses_html( $html ) : wp_kses_post( $html );
+
+	return trim( $html );
+}
+
+/**
+ * Выводит контейнер с описанием хаба (как контент статьи) один раз на терм.
+ * Вызывается в blocks/faq/template.php прямо перед секцией «FAQ» (и как
+ * фолбэк в taxonomy-service_cat.php, если блока FAQ нет на странице «Услуги»).
+ */
+function theme_render_service_hub_description( ?WP_Term $term = null ): void {
+	static $rendered_terms = [];
+
+	$term = $term instanceof WP_Term ? $term : theme_sc_get_current_hub_term();
+	if ( ! $term instanceof WP_Term || $term->taxonomy !== 'service_cat' ) {
+		return;
+	}
+
+	$term_id = (int) $term->term_id;
+	if ( $term_id <= 0 || ! empty( $rendered_terms[ $term_id ] ) ) {
+		return;
+	}
+
+	$rendered_terms[ $term_id ] = true;
+
+	$html      = theme_sc_get_hub_description_html( $term );
+	$has_text  = trim( wp_strip_all_tags( $html, true ) ) !== '';
+	$has_media = (bool) preg_match( '/<(?:img|iframe|video)\b/i', $html );
+
+	if ( ! $has_text && ! $has_media ) {
+		return;
+	}
+
+	get_template_part(
+		'pages/sections/service-hub-description',
+		null,
+		[
+			'description_html' => $html,
+			'term'             => $term,
+		]
+	);
 }

@@ -15,6 +15,8 @@
     transition: all 0.3s linear;
     background-color: var(--dark-bg-color);
     @media (min-width: $desk) {
+      position: relative;
+      z-index: 17;
       display: block;
       padding: vw(20px, $desktop) 0;
     }
@@ -244,6 +246,8 @@
   &__bottom {
     padding-top: vw(10px, $mobile);
     @media (min-width: $desk) {
+      position: relative;
+      z-index: 16;
       padding-top: 0;
     }
   }
