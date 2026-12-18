@@ -1,9 +1,8 @@
-// Слайдер «Команда»: как result — точки-пагинация, без стрелок.
 const team_splide = new Splide(".team__splide", {
   perPage: 3,
   perMove: 1,
   gap: "20px",
-  arrows: false,
+  arrows: true,
   pagination: true,
   updateOnMove: true,
   breakpoints: {
@@ -11,6 +10,7 @@ const team_splide = new Splide(".team__splide", {
       perPage: 1,
       perMove: 1,
       gap: "20px",
+      arrows: false,
     },
   },
 }).mount();
