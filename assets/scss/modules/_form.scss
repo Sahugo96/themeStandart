@@ -110,8 +110,8 @@
       border-color: var(--white-color);
     }
     &.wpcf7-not-valid {
-      color: var(--brand-accent-red-color);
-      border-color: var(--brand-accent-red-color);
+      color: var(--brand-accent-red-color) !important;
+      border-color: var(--brand-accent-red-color) !important;
     }
   }
   span[data-name="radio-34"] {

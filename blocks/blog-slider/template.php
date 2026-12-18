@@ -14,3 +14,4 @@ get_template_part('pages/sections/blog-section-related', null, [
     'post_ids'   => $slider_data['post_ids'],
     'section_id' => 'blog_slider_' . wp_unique_id(),
 ]);
+set_query_var('blog_related_data', []);

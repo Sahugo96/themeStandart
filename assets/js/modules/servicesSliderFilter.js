@@ -1,4 +1,4 @@
-// Фильтр секции «Услуги» (services--slider) по рубрикам service_cat — по образцу caseSectionFilter.js.
+// по рубрикам service_cat — по образцу caseSectionFilter.js.
 // Табы — универсальный .filter--tabs, карточки приходят HTML-ом из inc/ajax/services-slider.php.
 (function () {
   function mountSplide(container) {
@@ -11,8 +11,9 @@
       perMove: 1,
       gap: '20px',
       pagination: true,
-      arrows: false,
-      breakpoints: { 991.9: { perPage: 1, gap: '16px' } },
+      arrows: true,
+      updateOnMove: true,
+      breakpoints: { 991.9: { perPage: 1, perMove: 1, gap: '16px', arrows: false } },
     }).mount();
   }
 
@@ -43,6 +44,11 @@
           formData.append('action', 'filter_services_slider');
           formData.append('category', tab.getAttribute('data-filter') || '');
           formData.append('posts_per_page', section.getAttribute('data-posts-per-page') || '6');
+
+          var mode = section.getAttribute('data-mode') || '';
+          if (mode) {
+            formData.append('mode', mode);
+          }
 
           var postIds = section.getAttribute('data-post-ids') || '';
           if (postIds) {

@@ -66,7 +66,7 @@ $final_note = trim((string) ($data['final_note'] ?? ''));
     <div class="quiz__inner">
       <div class="quiz__intro br-30">
         <?php if ($title !== '') : ?>
-          <h2 class="quiz__title"><?= $title; ?></h2>
+          <div class="quiz__title"><?= $title; ?></div>
         <?php endif; ?>
 
         <?php if ($text !== '') : ?>
@@ -94,7 +94,7 @@ $final_note = trim((string) ($data['final_note'] ?? ''));
 
         <?php foreach ($steps as $index => $step) : ?>
           <div class="quiz__step" data-quiz-step<?= $index > 0 ? ' hidden' : ''; ?>>
-            <h3 class="quiz__question line-caps-bold-16-15" data-quiz-question><?= ($index + 1) . '. ' . esc_html($step['question']); ?></h3>
+            <div class="quiz__question line-caps-bold-16-15" data-quiz-question><?= ($index + 1) . '. ' . esc_html($step['question']); ?></div>
 
             <div class="quiz__options" role="group" aria-label="<?= esc_attr($step['question']); ?>">
               <?php foreach ($step['options'] as $option) : ?>
@@ -117,7 +117,7 @@ $final_note = trim((string) ($data['final_note'] ?? ''));
           <?php endif; ?>
 
           <?php if ($final_title !== '') : ?>
-            <h3 class="quiz__final-title h2-18-20"><?= $final_title; ?></h3>
+            <div class="quiz__final-title h2-18-20"><?= $final_title; ?></div>
           <?php endif; ?>
 
           <?php if ($final_text !== '') : ?>

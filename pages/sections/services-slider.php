@@ -114,6 +114,8 @@ $section_id = 'services_slider_' . wp_unique_id();
         </div>
       </div>
 
+      <?php theme_render_services_slider_arrows(); ?>
+
       <div class="splide__pagination"></div>
     </div>
   </div>

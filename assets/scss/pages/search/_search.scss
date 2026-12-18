@@ -49,60 +49,93 @@
   &__input {
     flex: 1 1 auto;
     min-width: 0;
-    height: vw(48px, $mobile);
-    padding: 0 vw(20px, $mobile);
+    display: block;
+    width: 100%;
+    background-color: transparent;
+    outline: transparent;
     border: 1px solid var(--gray-20-color);
+    transition: all 0.3s linear;
+    font-family: $Montserrat;
+    font-size: vw(13px, $mobile);
+    font-weight: 400;
+    line-height: 1.538;
+    letter-spacing: -1%;
+    color: var(--gray-70-color);
+    background-color: var(--super-dark-bg-color);
+    padding: vw(9px, $mobile) vw(19px, $mobile);
     border-radius: vw(50px, $mobile);
-    outline: none;
-    font-size: vw(14px, $mobile);
-    color: var(--white-color);
-    background-color: var(--gray-15-color);
-    transition: border-color 0.3s linear;
     @media (min-width: $desk) {
-      height: vw(50px, $desktop);
-      padding: 0 vw(20px, $desktop);
-      border-radius: vw(50px, $desktop);
-      font-size: vw(14px, $desktop);
+      font-size: vw(13px, $desktop);
+      padding: vw(9px, $desktop) vw(19px, $desktop);
     }
     @media (min-width: $desk_large) {
-      height: vw(50px, $desktop_large);
-      padding: 0 vw(20px, $desktop_large);
-      border-radius: vw(50px, $desktop_large);
-      font-size: vw(14px, $desktop_large);
+      font-size: vw(13px, $desktop_large);
+      padding: vw(9px, $desktop_large) vw(19px, $desktop_large);
+    }
+    &::placeholder {
+      color: var(--gray-50-color);
+    }
+    @media (any-hover: hover) {
+      &:hover {
+        border-color: var(--white-color);
+      }
     }
     &:focus {
-      border-color: var(--accent-color);
+      border-color: var(--white-color);
     }
   }
 
   &__submit {
-    flex: 0 0 auto;
-    height: vw(48px, $mobile);
-    padding: 0 vw(24px, $mobile);
-    border: 0;
-    border-radius: vw(50px, $mobile);
-    font-size: vw(13px, $mobile);
-    font-weight: 500;
-    letter-spacing: 0.06em;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50%;
+    height: vw(60px, $mobile);
+    grid-gap: vw(10px, $mobile);
+    padding: vw(10px, $mobile) vw(30px, $mobile);
+    border-radius: vw(40px, $mobile);
+    font-family: $Montserrat;
+    font-size: vw(14px, $mobile);
+    font-weight: 600;
+    line-height: 1.071;
+    letter-spacing: -2%;
     text-transform: uppercase;
-    color: var(--white-color);
-    background-color: var(--accent-color);
-    transition: opacity 0.3s linear;
+    color: var(--light-bg-color);
+    background-color: var(--button-accent-color);
     @media (min-width: $desk) {
-      height: vw(50px, $desktop);
-      padding: 0 vw(30px, $desktop);
-      border-radius: vw(50px, $desktop);
-      font-size: vw(13px, $desktop);
+      height: vw(60px, $desktop);
+      grid-gap: vw(10px, $desktop);
+      padding: vw(10px, $desktop) vw(30px, $desktop);
+      font-size: vw(14px, $desktop);
     }
     @media (min-width: $desk_large) {
-      height: vw(50px, $desktop_large);
-      padding: 0 vw(30px, $desktop_large);
-      border-radius: vw(50px, $desktop_large);
-      font-size: vw(13px, $desktop_large);
+      height: vw(60px, $desktop_large);
+      grid-gap: vw(10px, $desktop_large);
+      padding: vw(10px, $desktop_large) vw(30px, $desktop_large);
+      font-size: vw(14px, $desktop_large);
+    }
+    svg {
+      width: vw(24px, $mobile);
+      height: vw(24px, $mobile);
+      fill: var(--light-bg-color);
+      @media (min-width: $desk) {
+        width: vw(24px, $desktop);
+        height: vw(24px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        width: vw(24px, $desktop_large);
+        height: vw(24px, $desktop_large);
+      }
     }
     @media (any-hover: hover) {
+      transition: all .3s linear;
       &:hover {
-        opacity: 0.85;
+        color: var(--button-accent-color);
+        background-color: var(--light-bg-color);
+        svg {
+          fill: var(--button-accent-color);
+        }
       }
     }
   }
@@ -132,5 +165,24 @@
     @media (min-width: $desk_large) {
       font-size: vw(16px, $desktop_large);
     }
+  }
+
+  // ----- Фильтр-табы (как у services__filter filter--dark) -----
+  &__filter {
+    --filter-panel-bg: var(--super-dark-bg-color);
+    --filter-active-color: var(--dark-bg-color);
+    @media (min-width: $desk) {
+      justify-content: center;
+      width: fit-content;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  .filter--tabs.filter--dark {
+    --filter-panel-bg: var(--super-dark-bg-color);
+    --filter-border: var(--white-opa-20-color);
+    --filter-color: var(--additional-gray-color);
   }
 }

@@ -106,9 +106,10 @@ $toggle_id = $section_id . '_toggle';
 
       <div class="fade-in-container service-section__grid">
         <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
-          <?php get_template_part('pages/sections/partials/service-card', null, [
+          <?php get_template_part('pages/sections/partials/services-card', null, [
             'taxonomy'          => $taxonomy,
             'selected_category' => $selected_category,
+            'class'             => 'service-section__item fade-in-element',
           ]); ?>
         <?php endwhile; ?>
       </div>

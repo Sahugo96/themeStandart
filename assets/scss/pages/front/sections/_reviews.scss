@@ -656,9 +656,12 @@
   }
 
   // Карточки уходят за край контейнера, как в «Кейсах».
-  &__splide .splide__track {
-    @media (min-width: $desk) {
-      overflow: visible;
+  &__splide {
+    position: relative;
+    .splide__track {
+      @media (min-width: $desk) {
+        overflow: visible;
+      }
     }
   }
 
@@ -718,6 +721,7 @@
   &.section .splide .splide__pagination__page.is-active {
     background-color: var(--accent-color);
   }
+
 }
 
 .fancybox__footer {

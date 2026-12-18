@@ -52,7 +52,7 @@ if (empty($items)) {
                             <article class="result__item br-15 fade-in-element splide__slide">
                                 <div class="result__item-head">
                                     <?= $icon; ?>
-                                    <h3 class="result__item-title h4"><?= $item['title'] ?? ''; ?></h3>
+                                    <div class="result__item-title h4"><?= $item['title'] ?? ''; ?></div>
                                 </div>
                                 <p class="result__item-text reg-par-14-20"><?= $item['text'] ?? ''; ?></p>
                             </article>

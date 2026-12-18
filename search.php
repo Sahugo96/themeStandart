@@ -36,8 +36,8 @@ $active_type = (string) array_key_first($groups);
 $found_total = array_sum(array_map('count', $groups));
 
 $card_templates = [
-    'service' => 'pages/sections/partials/service-card',
-    'blog'    => 'pages/sections/partials/blog-card',
+    'service' => 'pages/sections/partials/services-card',
+    'blog'    => 'pages/sections/partials/blog-search-card',
     'case'    => 'pages/sections/partials/case-card',
 ];
 ?>
