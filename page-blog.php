@@ -52,6 +52,7 @@ $blog_query = new WP_Query($args);
 ?>
 
 <main class="main">
+  <?php get_template_part('inc/page-h1-output'); ?>
   <?php theme_render_breadcrumb(); ?>
 
   <section class="blog-section section blog-section--blog load-on-vissible--js" data-module="./modules/animFadeInUp.js">

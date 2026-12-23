@@ -133,7 +133,7 @@ $render_phones = static function (array $phones, ?array $main_phone, string $tit
                 <span><?= esc_html($services_btn); ?></span>
             </button>
 
-            <div class="header__search header-search">
+            <!-- <div class="header__search header-search">
                 <button type="button" class="header__search-btn header__round js-header-search" aria-label="<?php esc_attr_e('Поиск', 'tolstenko-theme'); ?>">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
                 </button>
@@ -143,7 +143,7 @@ $render_phones = static function (array $phones, ?array $main_phone, string $tit
                         <img src="<?= esc_url($theme_uri . '/assets/img/promo-notice-close.svg'); ?>" alt="">
                     </button>
                 </form>
-            </div>
+            </div> -->
 
             <?php if ($header_service_menu) : ?>
                 <nav class="header__nav" aria-label="<?php esc_attr_e('Основное меню', 'tolstenko-theme'); ?>">
@@ -159,6 +159,15 @@ $render_phones = static function (array $phones, ?array $main_phone, string $tit
                 <span><?= esc_html($btn_text); ?></span>
                 <?= $arrow_svg; ?>
             </a>
+
+            <div class="header__mobile-contacts">
+                <!-- <?php if ($main_phone) : ?>
+                    <?php $render_phones($phones, $main_phone, $phones_title, 'header-bar-mobile-phones-list'); ?>
+                <?php endif; ?> -->
+                <?php if (!empty($cd['socials'])) : ?>
+                    <div class="header__socials"><?php get_template_part('modules/socials/socials'); ?></div>
+                <?php endif; ?>
+            </div>
 
             <button class="header__burger" type="button" aria-label="<?php esc_attr_e('Меню', 'tolstenko-theme'); ?>">
                 <span></span>

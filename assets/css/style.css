@@ -204,6 +204,16 @@ body:has(> #wpadminbar) .header {
     top: 2px;
   }
 }
+@media (min-width: 992px) {
+  body:has(> #wpadminbar) .main {
+    padding-top: 10.313vw;
+  }
+}
+@media (min-width: 1441px) {
+  body:has(> #wpadminbar) .main {
+    padding-top: 6.875vw;
+  }
+}
 
 @media (min-width: 992px) {
   body::-webkit-scrollbar {
@@ -278,6 +288,25 @@ body:has(> #wpadminbar) .header {
     max-width: 62.5vw;
     padding: 0 0.521vw;
   }
+}
+
+.theme-hidden-h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .logo {
@@ -1004,12 +1033,12 @@ body:has(> #wpadminbar) .header {
     position: relative;
     z-index: 17;
     display: block;
-    padding: 1.563vw 0;
+    padding: 0.781vw 0;
   }
 }
 @media (min-width: 1441px) {
   .header__top {
-    padding: 1.042vw 0;
+    padding: 0.521vw 0;
   }
 }
 .header__top .container {
@@ -1336,7 +1365,7 @@ body:has(> #wpadminbar) .header {
       -ms-flex: none;
           flex: none;
   margin-right: auto;
-  height: 8.786vw;
+  height: 7.752vw;
 }
 @media (min-width: 992px) {
   .header__logo {
@@ -1665,6 +1694,68 @@ body:has(> #wpadminbar) .header {
     margin-left: 0;
   }
 }
+.header__mobile-contacts {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-flex: 0;
+      -ms-flex: none;
+          flex: none;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  grid-gap: 1.55vw;
+}
+@media (min-width: 992px) {
+  .header__mobile-contacts {
+    display: none;
+  }
+}
+.header__mobile-contacts .header__phones {
+  -webkit-box-flex: 0;
+      -ms-flex: none;
+          flex: none;
+  margin: 0;
+}
+.header__mobile-contacts .header__phone {
+  height: 9.302vw;
+  padding: 0 2.584vw;
+  border: 1px solid var(--dark-bg-stoke-color);
+  border-radius: 7.752vw;
+  font-size: 2.584vw;
+  color: var(--gray-50-color);
+  background: var(--super-dark-bg-color);
+}
+.header__mobile-contacts .header__phones-list {
+  top: calc(100% + 2.067vw);
+  right: 0;
+  left: auto;
+}
+.header__mobile-contacts .header__socials {
+  margin: 0;
+}
+.header__mobile-contacts .header__socials .socials {
+  grid-gap: 2.067vw;
+}
+.header__mobile-contacts .header__socials .socials__link {
+  -webkit-box-flex: 0;
+      -ms-flex: none;
+          flex: none;
+  width: 9.302vw;
+  height: 9.302vw;
+  border: 1px solid var(--dark-bg-stoke-color);
+  border-radius: 50%;
+}
+.header__mobile-contacts .header__socials .socials__link svg,
+.header__mobile-contacts .header__socials .socials__link img {
+  width: 5.168vw;
+  max-width: 5.168vw;
+  min-width: 5.168vw;
+  height: 5.168vw;
+  -o-object-fit: contain;
+     object-fit: contain;
+  fill: var(--gray-50-color);
+}
 .header__burger {
   position: relative;
   display: -webkit-box;
@@ -1681,6 +1772,7 @@ body:has(> #wpadminbar) .header {
           justify-content: center;
   width: 11.37vw;
   height: 11.37vw;
+  margin-left: auto;
   padding: 0 3.101vw;
   border: 1px solid var(--dark-bg-stoke-color);
   border-radius: 50%;
@@ -7474,8 +7566,8 @@ body:has(> #wpadminbar) .header {
 }
 
 #moove_gdpr_cookie_info_bar {
-  border-color: var(--gray-5-color) !important;
-  background-color: var(--gray-5-color) !important;
+  border-color: var(--dark-bg-plank-color) !important;
+  background-color: var(--dark-bg-plank-color) !important;
   color: var(--white-color) !important;
 }
 #moove_gdpr_cookie_info_bar .moove-gdpr-info-bar-content {
@@ -7495,12 +7587,12 @@ body:has(> #wpadminbar) .header {
 }
 @media (min-width: 992px) {
   #moove_gdpr_cookie_info_bar .moove-gdpr-info-bar-content {
-    font-size: 1.016vw;
+    font-size: 1.094vw;
   }
 }
 @media (min-width: 1441px) {
   #moove_gdpr_cookie_info_bar .moove-gdpr-info-bar-content {
-    font-size: 0.677vw;
+    font-size: 0.729vw;
   }
 }
 #moove_gdpr_cookie_info_bar .moove-gdpr-button-holder {
@@ -10925,6 +11017,7 @@ body:has(> #wpadminbar) .header {
   }
 }
 .programs__th {
+  width: 100%;
   padding: 5.168vw 4.134vw;
   border-bottom: 1px solid var(--light-stroke-color);
   font-weight: 400;
@@ -10937,10 +11030,7 @@ body:has(> #wpadminbar) .header {
   transition: all 0.3s linear;
 }
 .programs__th:nth-child(1) {
-  width: 21%;
-}
-.programs__th:nth-child(2), .programs__th:nth-child(3), .programs__th:nth-child(4) {
-  width: 19%;
+  width: 110%;
 }
 @media (min-width: 992px) {
   .programs__th {

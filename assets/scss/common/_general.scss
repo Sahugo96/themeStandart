@@ -26,6 +26,14 @@ body {
         }
       }
     }
+    .main {
+      @media (min-width: $desk) {
+        padding-top: vw(132px, $desktop);
+      }
+      @media (min-width: $desk_large) {
+        padding-top: vw(132px, $desktop_large);
+      }
+    }
   }
 }
 
@@ -97,6 +105,22 @@ body {
     max-width: vw(1200px, $desktop_large);
     padding: 0 vw(10px, $desktop_large);
   }
+}
+
+.theme-hidden-h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .logo {

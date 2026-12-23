@@ -2,7 +2,7 @@
   <div class="container">
 
     <div class="section-top">
-      <h1 class="services__title h1"><?= theme_get_field('services_title') ?></h1>
+      <h2 class="services__title h1"><?= theme_get_field('services_title') ?></h2>
     </div>
 
     <div class="services__items">

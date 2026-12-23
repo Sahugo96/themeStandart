@@ -20,6 +20,7 @@
   }
 
   &__th {
+    width: 100%;
     padding: vw(20px, $mobile) vw(16px, $mobile);
     border-bottom: 1px solid var(--light-stroke-color);
     font-weight: 400;
@@ -30,12 +31,7 @@
     color: var(--programs-muted);
     transition: all .3s linear;
     &:nth-child(1) {
-      width: 21%;
-    }
-    &:nth-child(2),
-    &:nth-child(3),
-    &:nth-child(4) {
-      width: 19%;
+      width: 110%;
     }
     @media (min-width: $desk) {
       padding: vw(28px, $desktop) vw(30px, $desktop);

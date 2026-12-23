@@ -99,9 +99,9 @@ $post_types = array_diff_key($post_types, array_flip($exclude_types));
   <div class="container">
     <div class="sitemap__top section-top">
       <span class="sitemap__badge section-subtitle">Навигация</span>
-      <h1 class="sitemap__title section-title">
+      <h2 class="sitemap__title section-title">
         <?= esc_html(get_the_title($page_id) ?: 'Карта сайта'); ?>
-      </h1>
+      </h2>
     </div>
 
     <div class="redactor">

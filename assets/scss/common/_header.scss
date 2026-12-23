@@ -18,10 +18,10 @@
       position: relative;
       z-index: 17;
       display: block;
-      padding: vw(20px, $desktop) 0;
+      padding: vw(10px, $desktop) 0;
     }
     @media (min-width: $desk_large) {
-      padding: vw(20px, $desktop_large) 0;
+      padding: vw(10px, $desktop_large) 0;
     }
     .container {
       display: flex;
@@ -282,7 +282,7 @@
   &__logo {
     flex: none;
     margin-right: auto;
-    height: vw(34px, $mobile);
+    height: vw(30px, $mobile);
     @media (min-width: $desk) {
       height: vw(40px, $desktop);
       margin-right: vw(10px, $desktop);
@@ -547,6 +547,66 @@
     }
   }
 
+  // Контакты в нижней плашке на мобильных: повторно используем телефон
+  // и социальные ссылки из мобильного меню.
+  &__mobile-contacts {
+    display: flex;
+    flex: none;
+    align-items: center;
+    grid-gap: vw(6px, $mobile);
+
+    @media (min-width: $desk) {
+      display: none;
+    }
+
+    .header__phones {
+      flex: none;
+      margin: 0;
+    }
+
+    .header__phone {
+      height: vw(36px, $mobile);
+      padding: 0 vw(10px, $mobile);
+      border: 1px solid var(--dark-bg-stoke-color);
+      border-radius: vw(30px, $mobile);
+      font-size: vw(10px, $mobile);
+      color: var(--gray-50-color);
+      background: var(--super-dark-bg-color);
+    }
+
+    .header__phones-list {
+      top: calc(100% + #{vw(8px, $mobile)});
+      right: 0;
+      left: auto;
+    }
+
+    .header__socials {
+      margin: 0;
+
+      .socials {
+        grid-gap: vw(8px, $mobile);
+      }
+
+      .socials__link {
+        flex: none;
+        width: vw(36px, $mobile);
+        height: vw(36px, $mobile);
+        border: 1px solid var(--dark-bg-stoke-color);
+        border-radius: 50%;
+
+        svg,
+        img {
+          width: vw(20px, $mobile);
+          max-width: vw(20px, $mobile);
+          min-width: vw(20px, $mobile);
+          height: vw(20px, $mobile);
+          object-fit: contain;
+          fill: var(--gray-50-color);
+        }
+      }
+    }
+  }
+
   // ----- Бургер (мобильные) -----
   &__burger {
     position: relative;
@@ -556,6 +616,7 @@
     justify-content: center;
     width: vw(44px, $mobile);
     height: vw(44px, $mobile);
+    margin-left: auto;
     padding: 0 vw(12px, $mobile);
     border: 1px solid var(--dark-bg-stoke-color);
     border-radius: 50%;
