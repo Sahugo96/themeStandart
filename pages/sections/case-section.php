@@ -71,7 +71,7 @@ if ($title === '' && $text === '' && $items_html === '') {
 				<span class="case-section__badge section-subtitle"><?= wp_kses_post($badge); ?></span>
 			<?php endif; ?>
 			<?php if ($title !== '') : ?>
-				<h2 class="case-section__title h2"><?= tolstenko_kses_html($title); ?></h2>
+				<h2 class="case-section__title section-title h2"><?= tolstenko_kses_html($title); ?></h2>
 			<?php endif; ?>
 			<?php if ($text !== '') : ?>
 				<p class="case-section__text paragraph-15-15"><?= tolstenko_kses_html($text); ?></p>
@@ -115,7 +115,7 @@ if ($title === '' && $text === '' && $items_html === '') {
 				class="fade-in-container case-section__splide splide load-on-vissible--js"
 				id="<?= esc_attr($section_id); ?>-container"
 				aria-label="Кейсы"
-				data-module="./libs/splide.min.js,./modules/blogSectionSplideInit.js"
+				data-module="./libs/splide.min.js,./modules/caseSectionSplideInit.js"
 				data-css="<?= THEME_PATH; ?>/assets/css/libs/splide-core.min.css"
 			>
 				<?= $items_html; ?>

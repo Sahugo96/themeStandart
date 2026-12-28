@@ -8,6 +8,55 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Регистрация метаполей CPT «Кейс» для REST API (Gutenberg).
+ * Без этого блочный редактор не сохраняет метаполя.
+ */
+add_action( 'init', 'tolstenko_register_case_meta' );
+function tolstenko_register_case_meta() {
+	$string_meta = array(
+		'case_title',
+		'case_card_title',
+		'case_card_text',
+		'case_card_consult_url',
+		'case_category_title',
+		'case_related_hidden',
+		'case_related_title',
+	);
+	$array_meta = array(
+		'case_items',
+		'case_indicators',
+		'case_related_ids',
+	);
+
+	foreach ( $string_meta as $key ) {
+		register_meta( 'post', $key, array(
+			'type'         => 'string',
+			'single'       => true,
+			'object_subtype' => 'case',
+			'show_in_rest' => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
+		) );
+	}
+
+	foreach ( $array_meta as $key ) {
+		register_meta( 'post', $key, array(
+			'type'         => 'string',
+			'single'       => false,
+			'object_subtype' => 'case',
+			'show_in_rest' => true,
+			'sanitize_callback' => function( $value ) {
+				if ( is_array( $value ) ) {
+					return $value;
+				}
+				return maybe_unserialize( $value );
+			},
+			'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
+		) );
+	}
+}
+
 add_action( 'add_meta_boxes', 'tolstenko_case_add_metabox' );
 add_action( 'save_post_case', 'tolstenko_case_save_metabox', 10, 2 );
 add_action( 'admin_enqueue_scripts', 'tolstenko_case_metabox_assets' );
@@ -515,7 +564,10 @@ function tolstenko_case_related_save_metabox( $post_id, $post ) {
 		return;
 	}
 
-	$hidden = isset( $_POST['tolstenko_case_related_hidden'] ) ? '1' : '0';
+	$hidden = (
+		isset( $_POST['tolstenko_case_related_hidden'] )
+		&& '1' === (string) wp_unslash( $_POST['tolstenko_case_related_hidden'] )
+	) ? '1' : '0';
 	update_post_meta( $post_id, 'case_related_hidden', $hidden );
 
 	$title = isset( $_POST['tolstenko_case_related_title'] ) ? sanitize_text_field( wp_unslash( $_POST['tolstenko_case_related_title'] ) ) : '';
