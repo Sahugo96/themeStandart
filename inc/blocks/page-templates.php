@@ -42,6 +42,18 @@ function theme_get_blog_single_block_template(): array
     ];
 }
 
+/**
+ * Редактор кейса заполняет только тело кейса (.single-blog__content-blocks):
+ * текст и блоки «Статья: …». Шапка, сайдбар, FAQ, слайдеры и комментарии
+ * собирает single-case.php по мета-полям кейса (те же, что у статьи).
+ */
+function theme_get_case_single_block_template(): array
+{
+    return [
+        ['core/paragraph'],
+    ];
+}
+
 function theme_get_reviews_page_block_template(): array
 {
     return [
@@ -327,6 +339,19 @@ function theme_filter_blog_post_type_args(array $args, string $post_type): array
     return $args;
 }
 add_filter('register_post_type_args', 'theme_filter_blog_post_type_args', 10, 2);
+
+function theme_filter_case_post_type_args(array $args, string $post_type): array
+{
+    if ($post_type !== 'case') {
+        return $args;
+    }
+
+    $args['template'] = theme_get_case_single_block_template();
+    $args['template_lock'] = false;
+
+    return $args;
+}
+add_filter('register_post_type_args', 'theme_filter_case_post_type_args', 10, 2);
 
 function theme_filter_page_block_editor_settings(array $settings, $context): array
 {

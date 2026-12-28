@@ -118,7 +118,7 @@ function tolstenko_blog_article_render_metabox( $post ) {
 			</p>
 
 			<p class="tolstenko-blog-field">
-				<label for="tolstenko_blog_author"><strong><?php esc_html_e( 'Автор статьи', 'tolstenko-theme' ); ?></strong></label><br>
+				<label for="tolstenko_blog_author"><strong><?php esc_html_e( 'Автор', 'tolstenko-theme' ); ?></strong></label><br>
 				<?php
 				tolstenko_render_blog_author_select(
 					'tolstenko_blog_author',

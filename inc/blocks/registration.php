@@ -189,12 +189,15 @@ function theme_allowed_block_types($allowed_block_types, $editor_context)
     $post = isset($editor_context->post) ? $editor_context->post : null;
 
     // Так же — на странице документа (шаблон «Страница документа», inc/document-page.php).
-    if ($post instanceof WP_Post && ($post->post_type === 'blog' || (function_exists('theme_is_document_page') && theme_is_document_page($post)))) {
+    // И в кейсе (CPT case): тело заполняется теми же блоками, что и у статьи.
+    if ($post instanceof WP_Post && (in_array($post->post_type, array('blog', 'case'), true) || (function_exists('theme_is_document_page') && theme_is_document_page($post)))) {
         return tolstenko_get_blog_content_inner_blocks();
     }
 
-    // Блоки тела статьи на других страницах не нужны.
-    $allowed = array_diff($allowed, tolstenko_get_blog_content_block_names());
+    // Блоки тела статьи на других страницах не нужны (кроме case — у него те же блоки, что у blog).
+    if (!($post instanceof WP_Post && $post->post_type === 'case')) {
+        $allowed = array_diff($allowed, tolstenko_get_blog_content_block_names());
+    }
 
     // На текстовой странице (page-text.php) разрешаем дополнительные текстовые блоки
     // (изображения, таблицы, разделители) для оформления контента как в описании хаба.

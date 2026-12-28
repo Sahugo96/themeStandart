@@ -118,7 +118,7 @@ function register_case_cpt()
             'menu_icon' => 'dashicons-awards',
             'menu_position' => -4,
             // Без «Изображения записи»: карточка кейса выводит только текст и иконки фактов.
-            'supports' => array('title'),
+            'supports' => array('title', 'editor', 'thumbnail'),
             'show_in_rest' => true,
             'has_archive' => false,
             'rewrite' => array('slug' => 'cases'),
