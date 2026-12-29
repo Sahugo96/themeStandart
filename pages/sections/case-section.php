@@ -16,13 +16,13 @@ defined('ABSPATH') || exit;
 $admin = function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('case_section_filters') : [];
 
 $defaults = [
-    'badge'          => $admin['badge'] ?? '',
-    'title'          => $admin['title'] ?? '',
-    'text'           => $admin['text'] ?? '',
-    'ids'            => is_array($admin['ids'] ?? null) ? $admin['ids'] : [],
-    'posts_per_page' => (int) ($admin['posts_per_page'] ?? 4),
-    'btn_text'       => $admin['btn_text'] ?? '',
-    'show_filter'    => !empty($admin['show_filter']),
+	'badge'          => $admin['badge'] ?? '',
+	'title'          => $admin['title'] ?? '',
+	'text'           => $admin['text'] ?? '',
+	'ids'            => is_array($admin['ids'] ?? null) ? $admin['ids'] : [],
+	'posts_per_page' => (int) ($admin['posts_per_page'] ?? 4),
+	'btn_text'       => $admin['btn_text'] ?? '',
+	'show_filter'    => !empty($admin['show_filter']),
 ];
 
 $overrides = get_query_var('case_section_data');
@@ -43,83 +43,123 @@ $post_type  = 'case';
 
 $categories_with_posts = !empty($data['show_filter']) && !$post_ids ? theme_get_case_section_terms() : [];
 
-$items_html = theme_render_case_section_items([
-    'posts_per_page' => $posts_per_page,
-    'post_ids'       => $post_ids,
-    'btn_text'       => $btn_text,
-]);
 
-if ($title === '' && $text === '' && $items_html === '') {
-    return;
+
+$section_query = new WP_Query(theme_get_cases_query_args([
+	// 'category'       => $active_category,
+	'taxonomy'       => $taxonomy,
+	'post_type'      => $post_type,
+	'posts_per_page' => $posts_per_page,
+	'post_ids'       => $post_ids,
+	'btn_text'       => $btn_text,
+]));
+// $items_html = theme_render_case_section_items([
+// 	'posts_per_page' => $posts_per_page,
+// 	'post_ids'       => $post_ids,
+// 	'btn_text'       => $btn_text,
+// ]);
+
+if ($title === '' && $text === '') {
+	return;
+}
+if (!$section_query->have_posts() && trim((string) $data['title']) === '') {
+	return;
 }
 ?>
+
+
 <section
-    class="case-section section"
-    data-tolstenko-filter
-    data-section-id="<?= esc_attr($section_id); ?>"
-    data-taxonomy="<?= esc_attr($taxonomy); ?>"
-    data-post-type="<?= esc_attr($post_type); ?>"
-    data-posts-per-page="<?= esc_attr((string) $posts_per_page); ?>"
-    data-card="case_slider"
-    data-post-ids="<?= esc_attr(implode(',', $post_ids)); ?>"
-    data-btn-text="<?= esc_attr($btn_text); ?>"
-    data-lang="<?= esc_attr(theme_current_lang()); ?>"
->
-	<div class="container">
-		<div class="case-section__top section-top">
+	class="cases section load-on-vissible--js"
+	data-tolstenko-filter
+	data-section-id="<?= esc_attr($section_id); ?>"
+	data-taxonomy="<?= esc_attr($taxonomy); ?>"
+	data-post-type="<?= esc_attr($post_type); ?>"
+	data-posts-per-page="<?= esc_attr((string) $posts_per_page); ?>"
+	data-card="case_slider"
+	data-post-ids="<?= esc_attr(implode(',', $post_ids)); ?>"
+	data-btn-text="<?= esc_attr($btn_text); ?>"
+	data-lang="<?= esc_attr(theme_current_lang()); ?>">
+	<div class="cases__inner br-30">
+		<div class="cases__top section-top">
 			<?php if ($badge !== '') : ?>
-				<span class="case-section__badge section-subtitle"><?= wp_kses_post($badge); ?></span>
+				<span class="cases__badge section-subtitle">
+					<?= wp_kses_post($badge); ?>
+				</span>
 			<?php endif; ?>
+
 			<?php if ($title !== '') : ?>
-				<h2 class="case-section__title section-title h2"><?= tolstenko_kses_html($title); ?></h2>
+				<h2 class="cases__title section-title">
+					<?= tolstenko_kses_html($title); ?>
+				</h2>
 			<?php endif; ?>
+
 			<?php if ($text !== '') : ?>
-				<p class="case-section__text paragraph-15-15"><?= tolstenko_kses_html($text); ?></p>
+				<p class="cases__text paragraph-15-15">
+					<?= tolstenko_kses_html($text); ?>
+				</p>
 			<?php endif; ?>
 		</div>
 
 		<?php if (!empty($categories_with_posts)) : ?>
-			<div class="case-section__filter filter filter--slider load-on-vissible--js" data-module="./modules/blogSectionFilter.js">
-				<div class="filter__form swiper">
-					<div class="swiper-wrapper">
-							<label class="filter__radio swiper-slide">
-								<input
-									type="radio"
-									name="<?= esc_attr($section_id); ?>_category"
-									value=""
-									data-section-id="<?= esc_attr($section_id); ?>"
-									class="tolstenko-filter-radio"
-									checked
-								>
-								<span class="filter__label">Все кейсы</span>
-							</label>
-						<?php foreach ($categories_with_posts as $cat) : ?>
-								<label class="filter__radio swiper-slide">
-									<input
-										type="radio"
-										name="<?= esc_attr($section_id); ?>_category"
-										value="<?= esc_attr($cat->slug); ?>"
-										data-section-id="<?= esc_attr($section_id); ?>"
-										class="tolstenko-filter-radio"
-									>
-									<span class="filter__label"><?= esc_html($cat->name); ?></span>
-								</label>
-						<?php endforeach; ?>
-					</div>
-				</div>
-			</div>
+			<div class="cases__filter filter filter--tabs load-on-vissible--js"
+                 data-module="./modules/blogSectionFilter.js">
+                <div class="filter__form">
+                    <button
+                        class="filter__link active"
+                        type="button"
+                        data-filter=""
+                        data-section-id="<?= esc_attr($section_id); ?>"
+                    >
+                        <span class="filter__label">Все кейсы</span>
+                    </button>
+
+                    <?php foreach ($categories_with_posts as $cat) : ?>
+                        <button
+                            class="filter__link"
+                            type="button"
+                            data-filter="<?= esc_attr($cat->slug); ?>"
+                            data-section-id="<?= esc_attr($section_id); ?>"
+                        >
+                            <span class="filter__label">
+                                <?= esc_html($cat->name); ?>
+                            </span>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
 		<?php endif; ?>
 
-		<?php if ($items_html !== '') : ?>
-			<div
-				class="fade-in-container case-section__splide splide load-on-vissible--js"
-				id="<?= esc_attr($section_id); ?>-container"
-				aria-label="Кейсы"
-				data-module="./libs/splide.min.js,./modules/caseSectionSplideInit.js"
-				data-css="<?= THEME_PATH; ?>/assets/css/libs/splide-core.min.css"
-			>
-				<?= $items_html; ?>
+		<div
+			class="fade-in-container cases__splide splide load-on-vissible--js"
+			id="<?= esc_attr($section_id); ?>-container"
+			aria-label="<?= esc_attr(wp_strip_all_tags($title)); ?>"
+			data-module="./libs/splide.min.js,./modules/casesSplideInit.js"
+			data-css="<?= THEME_PATH; ?>/assets/css/libs/splide-core.min.css">
+			<div class="splide__track">
+				<div class="cases__splide-list splide__list">
+					<?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
+						<?php get_template_part('pages/sections/partials/case-card'); ?>
+					<?php endwhile; ?>
+				</div>
 			</div>
-		<?php endif; ?>
+
+
+			<div class="splide__arrows splide__arrows--ltr">
+				<button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+					<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				</button>
+				<button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+					<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				</button>
+			</div>
+
+			<div class="splide__bottom">
+				<div class="splide__pagination"></div>
+			</div>
+		</div>
 	</div>
 </section>

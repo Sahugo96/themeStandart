@@ -12,14 +12,14 @@ defined('ABSPATH') || exit;
 $admin = function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('cases') : [];
 
 $defaults = [
-    'badge'        => $admin['badge'] ?? '',
-    'title'        => $admin['title'] ?? '',
-    'all_text'     => $admin['all_text'] ?? '',
-    'all_url'      => $admin['all_url'] ?? '',
-    'foot_text'    => $admin['foot_text'] ?? '',
-    'btn_text'     => $admin['btn_text'] ?? '',
-    'btn_url'      => $admin['btn_url'] ?? '',
-    'post_ids'     => is_array($admin['post_ids'] ?? null) ? $admin['post_ids'] : [],
+  'badge'        => $admin['badge'] ?? '',
+  'title'        => $admin['title'] ?? '',
+  'all_text'     => $admin['all_text'] ?? '',
+  'all_url'      => $admin['all_url'] ?? '',
+  'foot_text'    => $admin['foot_text'] ?? '',
+  'btn_text'     => $admin['btn_text'] ?? '',
+  'btn_url'      => $admin['btn_url'] ?? '',
+  'post_ids'     => is_array($admin['post_ids'] ?? null) ? $admin['post_ids'] : [],
 ];
 
 $overrides = get_query_var('cases_data');
@@ -39,12 +39,12 @@ theme_enqueue_cases_section_assets();
 // Табы — рубрики case_cat. Если в блоке выбраны конкретные кейсы,
 // показываем только рубрики этих кейсов (иначе таб может оказаться пустым).
 $term_args = [
-    'taxonomy'   => $taxonomy,
-    'hide_empty' => true,
+  'taxonomy'   => $taxonomy,
+  'hide_empty' => true,
 ];
 
 if (!empty($post_ids)) {
-    $term_args['object_ids'] = $post_ids;
+  $term_args['object_ids'] = $post_ids;
 }
 
 $all_categories = get_terms($term_args);
@@ -53,7 +53,7 @@ $all_categories = ($all_categories && !is_wp_error($all_categories)) ? $all_cate
 // get_terms с object_ids может вернуть рубрику несколько раз.
 $unique_categories = [];
 foreach ($all_categories as $cat) {
-    $unique_categories[$cat->term_id] = $cat;
+  $unique_categories[$cat->term_id] = $cat;
 }
 $all_categories = array_values($unique_categories);
 
@@ -61,15 +61,15 @@ $all_categories = array_values($unique_categories);
 $active_category = $all_categories ? (string) $all_categories[0]->slug : '';
 
 $section_query = new WP_Query(theme_get_cases_query_args([
-    'category'       => $active_category,
-    'taxonomy'       => $taxonomy,
-    'post_type'      => $post_type,
-    'posts_per_page' => $posts_per_page,
-    'post_ids'       => $post_ids,
+  'category'       => $active_category,
+  'taxonomy'       => $taxonomy,
+  'post_type'      => $post_type,
+  'posts_per_page' => $posts_per_page,
+  'post_ids'       => $post_ids,
 ]));
 
 if (!$section_query->have_posts() && trim((string) $data['title']) === '') {
-    return;
+  return;
 }
 
 $all_url = (string) $data['all_url'];
@@ -108,7 +108,7 @@ $btn_url = (string) $data['btn_url'];
           <a class="filter__more" href="<?= esc_url($all_url); ?>">
             <span><?= $data['all_text']; ?></span>
             <svg class="filter__more-arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h16M14 6l6 6-6 6"/>
+              <path d="M4 12h16M14 6l6 6-6 6" />
             </svg>
           </a>
         <?php endif; ?>
@@ -125,8 +125,8 @@ $btn_url = (string) $data['btn_url'];
           <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
             <?php get_template_part('pages/sections/partials/case-card'); ?>
           <?php endwhile; ?>
-</div>
-       </div>
+        </div>
+      </div>
 
       <div class="splide__arrows splide__arrows--ltr">
         <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
@@ -156,7 +156,7 @@ $btn_url = (string) $data['btn_url'];
           <a class="cases__btn default-btn default-btn--brown" href="<?= esc_url($btn_url !== '' ? $btn_url : '#modal'); ?>">
             <span><?= $data['btn_text']; ?></span>
             <svg class="cases__btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h16M14 6l6 6-6 6"/>
+              <path d="M4 12h16M14 6l6 6-6 6" />
             </svg>
           </a>
         <?php endif; ?>
