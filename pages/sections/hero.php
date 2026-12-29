@@ -25,16 +25,16 @@ if (is_array($hero_data) && $hero_data) {
     $name = $section['hero_name'];
     $position = $section['hero_position'];
   } else {
-    $title = theme_get_field('hero_title', OPTION_ID);
-    $text = theme_get_field('hero_text', OPTION_ID);
-    $img = theme_get_field('hero_img', OPTION_ID);
-    $items = theme_get_field('hero_items', OPTION_ID);
+    $title = '';
+    $text = '';
+    $img = null;
+    $items = [];
 
-    $btn_text = theme_get_field('hero_btn', OPTION_ID);
-    $btn_text_hide = theme_get_field('hero_btn_hide', OPTION_ID);
-    $btn_close_text = theme_get_field('hero_btn_close', OPTION_ID);
-    $name = theme_get_field('hero_name', OPTION_ID);
-    $position = theme_get_field('hero_position', OPTION_ID);
+    $btn_text = '';
+    $btn_text_hide = false;
+    $btn_close_text = '';
+    $name = '';
+    $position = '';
   }
 
   $img = Image::get_image_attrs($img);
@@ -42,8 +42,7 @@ if (is_array($hero_data) && $hero_data) {
   return;
 }
 
-$present = theme_get_field('present_ico', OPTION_ID);
-$present = $present ? Image::get_image_attrs($present) : null;
+$present = null;
 ?>
 <section class="hero">
   <div class="container">

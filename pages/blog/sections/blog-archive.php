@@ -26,18 +26,6 @@ global $wp_query;
 
 <section class="blog-section section blog-section--blog load-on-vissible--js" data-module="./modules/animFadeInUp.js">
     <div class="container">
-      <div class="blog-section__top section-top">
-        <h2 class="blog-section__title h2"><?= theme_get_field('blog_section_title', OPTION_ID); ?></h2>
-
-        <?php
-        if (theme_get_field('blog_section_text', OPTION_ID)) {
-        ?>
-          <p class="blog-section__text paragraph-15-15"><?= theme_get_field('blog_section_text', OPTION_ID); ?></p>
-        <?php
-        }
-        ?>
-      </div>
-
       <!-- Фильтр по рубрикам - переделан в ссылки -->
       <?php if ($all_categories && !is_wp_error($all_categories)) :
 

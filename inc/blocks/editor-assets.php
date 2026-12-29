@@ -118,21 +118,19 @@ function theme_enqueue_block_editor_assets_localized(): void
         wp_localize_script('my-theme-section-blocks', 'themeSectionBlockDefaults', $section_defaults);
     }
 
-    $acf_get = function_exists('get_field') ? 'get_field' : null;
-
     wp_localize_script('my-theme-blocks', 'themeBlockDefaults', [
         'faq' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('faq') : [],
         'documents' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('documents') : [],
         'main_hero' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('main_hero') : [],
         'reviewsSection' => [
-            'title'   => $acf_get ? ($acf_get('reviews_title', OPTION_ID) ?: 'Отзывы') : 'Отзывы',
+            'title'   => 'Отзывы',
             'postIds' => [],
         ],
         'servicesSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('service_section_filters') : [],
         'servicesTermsSlider' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('services_terms_slider') : [],
         'servicesSliderSimple' => [
-            'title'   => $acf_get ? ($acf_get('service_section_title', OPTION_ID) ?: '') : '',
-            'text'    => $acf_get ? ($acf_get('service_section_text', OPTION_ID) ?: '') : '',
+            'title'   => '',
+            'text'    => '',
             'postIds' => [],
         ],
         'blogSection' => function_exists('tolstenko_get_block_defaults') ? tolstenko_get_block_defaults('blog_section_filters') : [],

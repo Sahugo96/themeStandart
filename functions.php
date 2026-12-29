@@ -19,8 +19,6 @@ require_once(dirname(__FILE__) . '/inc/svg-fix.php');
 // Очистка HTML-контента (kses-хелперы)
 require_once(dirname(__FILE__) . '/inc/kses.php');
 
-define('OPTION_ID', 63);
-
 //Атрибуты изображений
 require_once(dirname(__FILE__) . '/inc/get/Image.php');
 //Атрибуты
@@ -45,7 +43,6 @@ require_once get_template_directory() . '/inc/document-page.php';
 require_once get_template_directory() . '/inc/block-defaults-admin.php';
 require_once get_template_directory() . '/inc/contact-data-admin.php';
 require_once get_template_directory() . '/inc/case-metabox.php';
-require_once get_template_directory() . '/inc/case-section.php';
 require_once get_template_directory() . '/inc/review-metabox.php';
 require_once get_template_directory() . '/inc/blog-metabox.php';
 require_once get_template_directory() . '/inc/service-metabox.php';

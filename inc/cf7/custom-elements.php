@@ -27,9 +27,61 @@ add_filter('wpcf7_form_elements', function ($content) {
         $content
     );
 
+    $is_en = strpos($content, '>Call<') !== false;
+
     $content = str_replace('>Telegram<', '>' . $svg_tg . 'Telegram<', $content);
     $content = str_replace('>Позвонить<', '>' . $svg_tel . 'Позвонить<', $content);
     $content = str_replace('>Call<', '>' . $svg_tel . 'Call<', $content);
+
+    // В форме модального окна вместо радиокнопок «Позвонить» / «Telegram» — ссылки
+    // (адреса — «Контактные данные» → «Модальное окно»).
+    $radio_start = '<span class="wpcf7-form-control-wrap" data-name="radio-34">';
+    $radio_pos   = strpos($content, $radio_start);
+    if ($radio_pos !== false) {
+        $call_label = $is_en ? 'Call' : 'Позвонить';
+
+        $call_link = trim((string) ($cd['modal_call_link'] ?? ''));
+        if ($call_link === '') {
+            $phone     = function_exists('tolstenko_contact_phone_href') ? tolstenko_contact_phone_href($cd['phone'] ?? '') : '';
+            $call_link = $phone !== '' ? 'tel:' . $phone : '';
+        }
+
+        $tg_link = trim((string) ($cd['modal_telegram_link'] ?? ''));
+        if ($tg_link === '') {
+            $tg_link = trim((string) ($cd['telegram'] ?? ''));
+        }
+
+        $links_html = '';
+        if ($call_link !== '') {
+            $links_html .= '<a class="form__radio-link" href="' . esc_url($call_link) . '">' . $svg_tel . esc_html($call_label) . '</a>';
+        }
+        if ($tg_link !== '') {
+            $links_html .= '<a class="form__radio-link" href="' . esc_url($tg_link) . '" target="_blank" rel="noopener">' . $svg_tg . 'Telegram</a>';
+        }
+
+        $replacement = $links_html !== ''
+            ? '<span class="wpcf7-form-control-wrap" data-name="radio-34"><span class="wpcf7-form-control wpcf7-radio form__radio">' . $links_html . '</span></span>'
+            : '';
+
+        $offset = $radio_pos + strlen($radio_start);
+        $depth  = 1;
+        $end    = null;
+        while ($depth > 0 && preg_match('~<(/?)span\b[^>]*>~', $content, $m, PREG_OFFSET_CAPTURE, $offset)) {
+            if ($m[1][0] === '/') {
+                $depth--;
+            } else {
+                $depth++;
+            }
+            $offset = $m[0][1] + strlen($m[0][0]);
+            if ($depth === 0) {
+                $end = $offset;
+                break;
+            }
+        }
+        if ($end !== null) {
+            $content = substr($content, 0, $radio_pos) . $replacement . substr($content, $end);
+        }
+    }
 
     return $content;
 });

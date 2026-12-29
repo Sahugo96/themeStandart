@@ -1,27 +1,14 @@
 <?php
-$section = get_query_var('section');
 $reviews_data = get_query_var('reviews_data');
 
-if (is_array($reviews_data) && !empty($reviews_data)) {
-  $title = $reviews_data['title'] ?? '';
-  $reviews_list = $reviews_data['reviews_list'] ?? [];
-  $reviews_list_hide = !empty($reviews_data['reviews_list_hide']);
-  $reviews = $reviews_data['reviews'] ?? [];
-} elseif ($section) {
-  if ($section != true && $section['reviews_rewrite']) {
-    $title = $section['reviews_title'];
-    $reviews_list = $section['reviews_list'];
-    $reviews_list_hide = $section['reviews_list_hide'];
-    $reviews = $section['reviews_reviews'];
-  } else {
-    $title = theme_get_field('reviews_title', OPTION_ID);
-    $reviews_list = theme_get_field('reviews_list', OPTION_ID);
-    $reviews_list_hide = theme_get_field('reviews_list_hide', OPTION_ID);
-    $reviews = theme_get_field('reviews_review', OPTION_ID);
-  }
-} else {
+if (!is_array($reviews_data) || empty($reviews_data)) {
   return;
 }
+
+$title = $reviews_data['title'] ?? '';
+$reviews_list = $reviews_data['reviews_list'] ?? [];
+$reviews_list_hide = !empty($reviews_data['reviews_list_hide']);
+$reviews = $reviews_data['reviews'] ?? [];
 
 if (empty($reviews) || !is_array($reviews)) {
   return;
