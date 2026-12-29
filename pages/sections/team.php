@@ -20,14 +20,16 @@ $defaults = [
 $overrides = get_query_var('team_data');
 $overrides = is_array($overrides) ? $overrides : [];
 
+// Блок передаёт надзаголовок как badge (как в табе), шаблон хранит его в subtitle.
+if (isset($overrides['badge'])) {
+    $overrides['subtitle'] = $overrides['badge'];
+    unset($overrides['badge']);
+}
+
 $data = theme_section_merge_defaults($defaults, $overrides);
 
-$teammates = get_posts([
-    'post_type'      => 'teammate',
-    'post_status'    => 'publish',
-    'posts_per_page' => -1,
-    'orderby'        => ['menu_order' => 'ASC', 'date' => 'ASC'],
-]);
+// Члены команды на языке страницы (если перевод «Команды» включён в Polylang).
+$teammates = theme_teammate_query();
 
 if (empty($teammates) && trim((string) $data['title']) === '') {
     return;
@@ -69,11 +71,7 @@ $split_lines = static function ($value): array {
 
             <?php foreach ($teammates as $teammate) :
               $teammate_id = (int) $teammate->ID;
-              $name = trim((string) get_post_meta($teammate_id, 'teammate_name', true));
-
-              if ($name === '') {
-                  $name = get_the_title($teammate);
-              }
+              $name = theme_teammate_name($teammate_id);
 
               $image_id = (int) get_post_meta($teammate_id, 'teammate_image_id', true);
               $image = tolstenko_contact_get_image_attrs($image_id);
@@ -93,7 +91,7 @@ $split_lines = static function ($value): array {
                   <?php endif; ?>
 
                   <div class="team__item-info">
-                    <h3 class="team__item-name"><?= esc_html($name); ?></h3>
+                    <div class="team__item-name"><?= esc_html($name); ?></div>
 
                     <?php if (!empty($tags)) : ?>
                       <ul class="team__item-tags">
@@ -153,6 +151,19 @@ $split_lines = static function ($value): array {
           </div>
         </div>
 
+          <div class="splide__arrows splide__arrows--ltr">
+            <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+          
         <div class="splide__bottom">
           <div class="splide__pagination"></div>
         </div>

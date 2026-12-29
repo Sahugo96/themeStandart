@@ -1,12 +1,7 @@
 <?php
 if (theme_get_field('service_section_true')) {
-  if (theme_get_field('service_section_rewrite')) {
-    $title = theme_get_field('service_section_title') ?: theme_get_field('service_section_title', OPTION_ID);
-    $text = theme_get_field('service_section_text') ?: theme_get_field('service_section_text', OPTION_ID);
-  } else {
-    $title = theme_get_field('service_section_title', OPTION_ID);
-    $text = theme_get_field('service_section_text', OPTION_ID);
-  }
+  $title = theme_get_field('service_section_title');
+  $text = theme_get_field('service_section_text');
   $items = theme_get_field('service_section_items');
   
 

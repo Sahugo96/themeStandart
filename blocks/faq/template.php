@@ -2,6 +2,10 @@
 
 defined('ABSPATH') || exit;
 
+if (function_exists('theme_render_service_hub_description')) {
+    theme_render_service_hub_description();
+}
+
 $faq_data = theme_get_faq_section_data([
     'badge'      => isset($attributes['badge']) ? $attributes['badge'] : '',
     'title'      => isset($attributes['title']) ? $attributes['title'] : '',
@@ -10,5 +14,6 @@ $faq_data = theme_get_faq_section_data([
     'form_text'  => isset($attributes['form_text']) ? $attributes['form_text'] : '',
 ]);
 
-set_query_var('faq_data', $faq_data);
+set_query_var('faq_data', theme_sc_merge_term_data('faq', $faq_data));
 get_template_part('pages/sections/faq');
+set_query_var('faq_data', []);

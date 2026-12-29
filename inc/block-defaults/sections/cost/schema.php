@@ -3,23 +3,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-return array(
-	'badge'        => 'Стоимость',
-	'title'        => '<span>Сколько стоит</span> решить задачу в ОАЭ',
-	'lead'         => 'Точная цена зависит от услуги, программы и объёма сопровождения.<br>Ниже ориентиры.',
-	'prices'       => array(
-		array( 'name' => 'Банковский счёт', 'value' => '<small>от</small> $ –' ),
-		array( 'name' => 'ВНЖ ОАЭ', 'value' => '<small>от</small> $ 6 500' ),
-		array( 'name' => 'Компания', 'value' => '<small>от</small> $ –' ),
-		array( 'name' => 'Виза фрилансера', 'value' => '<small>от</small> $ 9 500' ),
-	),
-	'card_title'   => 'Рассчитаем стоимость<br>под вашу задачу',
-	'card_text'    => 'Пришлём персональную смету со всеми сопутствующими расходами и сборами — ещё до консультации.',
-	'btn_text'     => 'Получить расчёт',
-	'btn_url'      => '#modal',
-	'image'        => 0,
-	'links'        => array(
-		array( 'icon_id' => THEME_PATH . '/assets/img/WA Icon.svg', 'title' => 'WhatsApp', 'link' => '#' ),
-		array( 'icon_id' => THEME_PATH . '/assets/img/TG Icon.svg', 'title' => 'Telegram', 'link' => '#' ),
-	),
+// Заводские дефолты секции. Перезаписано «Зарезервировать данные»
+// из формы настроек (09.12.2026 20:20).
+return array (
+  'badge' => 'Стоимость',
+  'title' => '<span>Сколько стоит</span> решить задачу в ОАЭ',
+  'lead' => 'Точная цена зависит от услуги, программы и объёма сопровождения.<br>Ниже ориентиры.',
+  'prices' => 
+  array (
+    0 => 
+    array (
+      'name' => 'Банковский счёт',
+      'value' => '<small>от</small> $ –',
+    ),
+    1 => 
+    array (
+      'name' => 'ВНЖ ОАЭ',
+      'value' => '<small>от</small> $ 6 500',
+    ),
+    2 => 
+    array (
+      'name' => 'Компания',
+      'value' => '<small>от</small> $ –',
+    ),
+    3 => 
+    array (
+      'name' => 'Виза фрилансера',
+      'value' => '<small>от</small> $ 9 500',
+    ),
+  ),
+  'card_title' => 'Рассчитаем стоимость<br>под вашу задачу',
+  'card_text' => 'Пришлём персональную смету со всеми сопутствующими расходами и сборами — ещё до консультации.',
+  'btn_text' => 'Получить расчёт',
+  'btn_url' => '#modal',
+  'image' => 37,
+  'links' => 
+  array (
+    0 => 
+    array (
+      'icon_id' => 34,
+      'title' => 'WhatsApp',
+      'link' => '#',
+    ),
+    1 => 
+    array (
+      'icon_id' => 33,
+      'title' => 'Telegram',
+      'link' => '#',
+    ),
+  ),
 );

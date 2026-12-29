@@ -34,6 +34,8 @@ define( 'TOLSTENKO_CONTACT_DATA_OPTION', 'tolstenko_contact_data' );
  *   modal_thanks_title: string,
  *   modal_thanks_text: string,
  *   modal_btn: string,
+ *   modal_call_link: string,
+ *   modal_telegram_link: string,
  *   header_services_menu: array<int, array{rubrika: string, groups: array<int, array{title: string, services: array<int, array{title: string, url: string}>}>}>,
  *   header_services_right_title: string,
  *   header_services_right_text: string,
@@ -71,6 +73,8 @@ function tolstenko_contact_data_defaults() {
 		'modal_thanks_title'       => '',
 		'modal_thanks_text'        => '',
 		'modal_btn'                => '',
+		'modal_call_link'          => '',
+		'modal_telegram_link'      => '',
 		'header_services_menu'     => array(),
 		'header_services_right_title' => '',
 		'header_services_right_text'  => '',
@@ -128,10 +132,11 @@ function tolstenko_sanitize_contact_header_phones( $rows ) {
 function tolstenko_contact_data_shared_keys() {
 	return array(
 		'phone', 'email', 'whatsapp', 'telegram', 'vk_link',
+		'modal_call_link', 'modal_telegram_link',
 		'phone_ico', 'whatsapp_ico', 'telegram_ico', 'vk_ico',
 		'logo_header', 'logo_footer',
 		'socials', 'socials_rgb', 'header_btn_url',
-		'header_services_menu', 'header_services_right_title', 'header_services_right_text', 'header_services_right_link',
+		'header_services_menu',
 	);
 }
 
@@ -315,6 +320,16 @@ function tolstenko_sanitize_contact_data( $raw ) {
 	$base['modal_thanks_text']  = sanitize_textarea_field( (string) ( $raw['modal_thanks_text'] ?? '' ) );
 	$base['modal_btn']          = sanitize_text_field( (string) ( $raw['modal_btn'] ?? '' ) );
 
+	$modal_call_link = trim( (string) ( $raw['modal_call_link'] ?? '' ) );
+	if ( $modal_call_link !== '' && ! preg_match( '~^[a-z][a-z0-9+.-]*:~i', $modal_call_link ) && preg_match( '~^[+\d][\d\s().-]*$~', $modal_call_link ) ) {
+		$modal_call_digits = tolstenko_contact_phone_href( $modal_call_link );
+		$modal_call_link   = $modal_call_digits !== '' ? 'tel:' . $modal_call_digits : '';
+	} else {
+		$modal_call_link = esc_url_raw( $modal_call_link );
+	}
+	$base['modal_call_link']     = $modal_call_link;
+	$base['modal_telegram_link'] = esc_url_raw( trim( (string) ( $raw['modal_telegram_link'] ?? '' ) ) );
+
 	// Шапка.
 	$base['header_address']      = sanitize_text_field( (string) ( $raw['header_address'] ?? '' ) );
 	$base['header_hours']        = sanitize_text_field( (string) ( $raw['header_hours'] ?? '' ) );
@@ -324,7 +339,7 @@ function tolstenko_sanitize_contact_data( $raw ) {
 	$base['header_btn_text']     = sanitize_text_field( (string) ( $raw['header_btn_text'] ?? '' ) );
 	$base['header_btn_url']      = esc_url_raw( trim( (string) ( $raw['header_btn_url'] ?? '' ) ) );
 
-	// Панель услуг в шапке: на этой странице её полей нет — сохраняем как есть.
+	// Панель услуг в шапке: меню на этой странице не редактируется (сохраняем как есть), правый блок — в карточке «Шапка».
 	$base['header_services_menu']        = tolstenko_sanitize_contact_services_menu( $raw['header_services_menu'] ?? array() );
 	$base['header_services_right_title'] = sanitize_text_field( (string) ( $raw['header_services_right_title'] ?? '' ) );
 	$base['header_services_right_text']  = sanitize_textarea_field( (string) ( $raw['header_services_right_text'] ?? '' ) );
@@ -565,12 +580,16 @@ function tolstenko_handle_save_contact_data() {
 	$lang = function_exists( 'theme_settings_admin_lang' ) ? theme_settings_admin_lang() : '';
 	$is_translation = function_exists( 'theme_settings_is_translation' ) && theme_settings_is_translation( $lang );
 
-	// Поля панели услуг на этой форме не редактируются — берём сохранённые значения.
+	// Меню панели услуг и target ссылки на этой форме не редактируются — берём сохранённые значения.
 	$saved = $is_translation ? theme_settings_get_saved( TOLSTENKO_CONTACT_DATA_OPTION, $lang ) : get_option( TOLSTENKO_CONTACT_DATA_OPTION, array() );
 	if ( is_array( $saved ) ) {
-		foreach ( array( 'header_services_menu', 'header_services_right_title', 'header_services_right_text', 'header_services_right_link' ) as $key ) {
-			if ( ! isset( $raw[ $key ] ) && isset( $saved[ $key ] ) ) {
-				$raw[ $key ] = $saved[ $key ];
+		if ( ! isset( $raw['header_services_menu'] ) && isset( $saved['header_services_menu'] ) ) {
+			$raw['header_services_menu'] = $saved['header_services_menu'];
+		}
+		if ( isset( $raw['header_services_right_link'] ) && is_array( $raw['header_services_right_link'] ) && ! isset( $raw['header_services_right_link']['target'] ) ) {
+			$saved_link = is_array( $saved['header_services_right_link'] ?? null ) ? $saved['header_services_right_link'] : array();
+			if ( isset( $saved_link['target'] ) ) {
+				$raw['header_services_right_link']['target'] = $saved_link['target'];
 			}
 		}
 	}
@@ -921,6 +940,21 @@ function tolstenko_render_contact_data_admin_page() {
 					<input type="text" id="tolstenko-cd-header-services-btn" name="tolstenko_contact_data[header_services_btn]" value="<?php echo esc_attr( $data['header_services_btn'] ); ?>" placeholder="Все услуги">
 				</div>
 				<div class="row">
+					<label for="tolstenko-cd-header-services-right-title"><?php esc_html_e( 'Панель услуг — заголовок справа', 'tolstenko-theme' ); ?></label>
+					<input type="text" id="tolstenko-cd-header-services-right-title" name="tolstenko_contact_data[header_services_right_title]" value="<?php echo esc_attr( $data['header_services_right_title'] ); ?>" placeholder="Помочь с выбором?">
+				</div>
+				<div class="row">
+					<label for="tolstenko-cd-header-services-right-text"><?php esc_html_e( 'Панель услуг — текст справа', 'tolstenko-theme' ); ?></label>
+					<textarea id="tolstenko-cd-header-services-right-text" name="tolstenko_contact_data[header_services_right_text]" rows="2" placeholder="Оставьте заявку — подберём услугу под ваши задачи."><?php echo esc_textarea( $data['header_services_right_text'] ); ?></textarea>
+				</div>
+				<div class="row">
+					<label for="tolstenko-cd-header-services-right-btn-title"><?php esc_html_e( 'Панель услуг — кнопка справа: текст и ссылка (пусто = #modal)', 'tolstenko-theme' ); ?></label>
+					<div class="tolstenko-cd-link-row">
+						<input type="text" id="tolstenko-cd-header-services-right-btn-title" name="tolstenko_contact_data[header_services_right_link][title]" value="<?php echo esc_attr( (string) ( $data['header_services_right_link']['title'] ?? '' ) ); ?>" placeholder="Связаться с нами">
+						<input type="text" name="tolstenko_contact_data[header_services_right_link][url]" value="<?php echo esc_attr( (string) ( $data['header_services_right_link']['url'] ?? '' ) ); ?>" placeholder="#modal">
+					</div>
+				</div>
+				<div class="row">
 					<label for="tolstenko-cd-header-btn-text"><?php esc_html_e( 'Кнопка справа: текст и ссылка (пусто = #modal)', 'tolstenko-theme' ); ?></label>
 					<div class="tolstenko-cd-link-row">
 						<input type="text" id="tolstenko-cd-header-btn-text" name="tolstenko_contact_data[header_btn_text]" value="<?php echo esc_attr( $data['header_btn_text'] ); ?>" placeholder="Оставить заявку">
@@ -1052,6 +1086,16 @@ function tolstenko_render_contact_data_admin_page() {
 		<div class="row">
 			<label for="tolstenko-cd-modal-btn"><?php esc_html_e( 'Кнопка «На главную»', 'tolstenko-theme' ); ?></label>
 			<input type="text" id="tolstenko-cd-modal-btn" name="tolstenko_contact_data[modal_btn]" value="<?php echo esc_attr( $data['modal_btn'] ); ?>" placeholder="На главную">
+		</div>
+		<div class="row">
+			<label for="tolstenko-cd-modal-call-link"><?php esc_html_e( 'Ссылка «Позвонить»', 'tolstenko-theme' ); ?></label>
+			<input type="text" id="tolstenko-cd-modal-call-link" name="tolstenko_contact_data[modal_call_link]" value="<?php echo esc_attr( $data['modal_call_link'] ); ?>" placeholder="tel:+971 58 566 1731">
+			<p class="description"><?php esc_html_e( 'Ссылка в форме модального окна. Если пусто — используется телефон из «Контактных данных».', 'tolstenko-theme' ); ?></p>
+		</div>
+		<div class="row">
+			<label for="tolstenko-cd-modal-tg-link"><?php esc_html_e( 'Ссылка «Telegram»', 'tolstenko-theme' ); ?></label>
+			<input type="url" id="tolstenko-cd-modal-tg-link" name="tolstenko_contact_data[modal_telegram_link]" value="<?php echo esc_attr( $data['modal_telegram_link'] ); ?>" placeholder="https://t.me/...">
+			<p class="description"><?php esc_html_e( 'Ссылка в форме модального окна. Если пусто — используется Telegram из «Контактных данных».', 'tolstenko-theme' ); ?></p>
 		</div>
 	</div>
 

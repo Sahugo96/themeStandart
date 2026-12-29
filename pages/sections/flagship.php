@@ -97,14 +97,6 @@ $columns = [
 
 $foot_text = theme_section_text_html($data['foot_text'] ?? '');
 $btn_url   = trim((string) ($data['btn_url'] ?? ''));
-
-$split_lines = static function ($value): array {
-    $lines = preg_split('/\r\n|\r|\n/', (string) $value);
-
-    return array_values(array_filter(array_map('trim', (array) $lines), static function ($line) {
-        return $line !== '';
-    }));
-};
 ?>
 <section class="flagship section">
   <div class="container">
@@ -122,7 +114,7 @@ $split_lines = static function ($value): array {
       <?php foreach ($cards as $card) :
         $card = is_array($card) ? $card : [];
         $flag = tolstenko_contact_get_image_attrs($card['flag'] ?? null);
-        $facts = $split_lines($card['facts'] ?? '');
+        $facts = is_array($card['facts'] ?? null) ? array_values($card['facts']) : [];
         $card_btn_url = trim((string) ($card['btn_url'] ?? ''));
       ?>
         <article class="flagship__card br-30">
@@ -137,12 +129,12 @@ $split_lines = static function ($value): array {
             <?php endif; ?>
 
             <?php if (trim((string) ($card['price'] ?? '')) !== '') : ?>
-              <span class="flagship__price"><?= $card['price']; ?></span>
+              <span class="flagship__price h5-14-15"><?= $card['price']; ?></span>
             <?php endif; ?>
           </div>
 
           <?php if (trim((string) ($card['title'] ?? '')) !== '') : ?>
-            <h3 class="flagship__card-title"><?= $card['title']; ?></h3>
+            <h3 class="flagship__card-title h4-16-20"><?= $card['title']; ?></h3>
           <?php endif; ?>
 
           <?php if (trim((string) ($card['text'] ?? '')) !== '') : ?>
@@ -152,17 +144,18 @@ $split_lines = static function ($value): array {
           <?php if (!empty($facts)) : ?>
             <ul class="flagship__facts">
               <?php foreach ($facts as $fact) :
-                $parts = array_map('trim', explode(':', $fact, 2));
-                $fact_label = $parts[0] ?? '';
-                $fact_value = $parts[1] ?? '';
+                $fact = is_array($fact) ? $fact : [];
+                $fact_icon = tolstenko_contact_get_image_attrs($fact['icon'] ?? null);
+                $fact_param = trim((string) ($fact['param'] ?? ''));
+                $fact_value = trim((string) ($fact['value'] ?? ''));
               ?>
                 <li class="flagship__fact">
-                  <span class="flagship__fact-label">
-                    <svg class="flagship__fact-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                    <?= esc_html($fact_label); ?><?= $fact_value !== '' ? ':' : ''; ?>
-                  </span>
+                  <?php if ($fact_icon['url'] !== '') : ?>
+                    <img class="flagship__fact-icon" src="<?= esc_url($fact_icon['url']); ?>" alt="" loading="lazy">
+                  <?php endif; ?>
+                  <span class="flagship__fact-label tag-10-10"><?= esc_html($fact_param); ?><?= $fact_value !== '' ? ':' : ''; ?></span>
                   <?php if ($fact_value !== '') : ?>
-                    <span class="flagship__fact-value"><?= esc_html($fact_value); ?></span>
+                    <span class="flagship__fact-value reg-small-12-15"><?= esc_html($fact_value); ?></span>
                   <?php endif; ?>
                 </li>
               <?php endforeach; ?>

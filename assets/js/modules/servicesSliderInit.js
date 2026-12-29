@@ -1,18 +1,16 @@
-// Слайдер «Услуги» (services--slider): инициализируем каждую секцию на странице.
-// Экземпляр сохраняем в элементе — фильтр (servicesSliderFilter.js) удаляет его
-// перед заменой карточек и создаёт заново.
 window.themeServicesSliderOptions = {
   perPage: 3,
   perMove: 1,
   gap: "20px",
   pagination: true,
-  arrows: false,
+  arrows: true,
   updateOnMove: true,
   breakpoints: {
     991.9: {
       perPage: 1,
       perMove: 1,
       gap: "16px",
+      arrows: false,
     },
   },
 };

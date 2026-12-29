@@ -13,3 +13,4 @@ require_once __DIR__ . '/block-defaults/helpers.php';
 require_once __DIR__ . '/block-defaults/api.php';
 require_once __DIR__ . '/block-defaults/admin-page.php';
 require_once __DIR__ . '/block-defaults/save.php';
+require_once __DIR__ . '/block-defaults/schema-write.php';

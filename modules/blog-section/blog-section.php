@@ -41,18 +41,6 @@ $section_query = new WP_Query($args_query);
   data-post-type="<?php echo esc_attr($post_type); ?>"
   data-posts-per-page="<?php echo esc_attr($posts_per_page); ?>">
   <div class="container">
-    <div class="blog-section__top section-top">
-      <h2 class="blog-section__title h2"><?= theme_get_field('blog_section_title', OPTION_ID); ?></h2>
-
-      <?php
-      if (theme_get_field('blog_section_text', OPTION_ID)) {
-      ?>
-        <p class="blog-section__text paragraph-15-15"><?= theme_get_field('blog_section_text', OPTION_ID); ?></p>
-      <?php
-      }
-      ?>
-    </div>
-
     <!-- Фильтр с радиокнопками -->
     <?php
     if ($all_categories && !is_wp_error($all_categories)) :
@@ -155,28 +143,7 @@ $section_query = new WP_Query($args_query);
                       <?php endforeach; ?>
 
                       <?php if ($index) {
-                        $months = [
-                          1 => 'января',
-                          2 => 'февраля',
-                          3 => 'марта',
-                          4 => 'апреля',
-                          5 => 'мая',
-                          6 => 'июня',
-                          7 => 'июля',
-                          8 => 'августа',
-                          9 => 'сентября',
-                          10 => 'октября',
-                          11 => 'ноября',
-                          12 => 'декабря'
-                        ];
-
-                        $post_date = get_the_date('j n Y');
-                        $date_parts = explode(' ', $post_date);
-                        $day = $date_parts[0];
-                        $month_num = (int)$date_parts[1];
-                        $year = $date_parts[2];
-
-                        $datee = $day . ' ' . $months[$month_num] . ', ' . $year;
+                        $datee = esc_html(tolstenko_get_blog_date_label(get_the_ID()));
                       ?>
                         <span class="blog-card__tag blog-card__tag--date">
                           <?= $datee; ?>
@@ -188,7 +155,7 @@ $section_query = new WP_Query($args_query);
                   <?php endif; ?>
                 <?php endif; ?>
 
-                <h4 class="blog-card__title"><?= get_the_title(); ?></h4>
+                <div class="blog-card__title"><?= get_the_title(); ?></div>
 
 <div class="blog-card__text line-13-15"><?= esc_html(theme_get_blog_card_text($post_id)); ?></div>
 
@@ -211,14 +178,6 @@ $section_query = new WP_Query($args_query);
               </div>
 
               <div class="splide__pagination"></div>
-
-              <a class="blog-section__btn default-btn" href="<?= theme_get_field('blog_section_btn', OPTION_ID)['url']; ?>">
-                <?= theme_get_field('blog_section_btn', OPTION_ID)['title']; ?>
-
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5.87524 14.1246L13.5356 6.46426M7.05376 5.875H13.2915C13.7517 5.875 14.1248 6.2481 14.1248 6.70833V12.9461" stroke="black" stroke-width="2" stroke-linecap="round" />
-                </svg>
-              </a>
             </div>
           <?php
           wp_reset_postdata();

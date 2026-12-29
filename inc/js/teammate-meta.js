@@ -2,16 +2,15 @@ jQuery(function ($) {
     'use strict';
 
     var frame;
+    var activeImageButton = null;
     var linkFrame;
+    var activeLinkRow = null;
 
     // ---------- Медиазагрузчик для картинки члена команды ----------
     $('.teammate-choose-image').on('click', function (e) {
         e.preventDefault();
 
-        var $button   = $(this);
-        var $input    = $button.siblings('.teammate-image-id');
-        var $img      = $button.siblings('img');
-        var $remove   = $button.siblings('.teammate-remove-image');
+        activeImageButton = $(this);
 
         if (frame) {
             frame.open();
@@ -25,7 +24,14 @@ jQuery(function ($) {
         });
 
         frame.on('select', function () {
+            if (!activeImageButton || !activeImageButton.length) {
+                return;
+            }
             var attachment = frame.state().get('selection').first().toJSON();
+            var $button    = activeImageButton;
+            var $input     = $button.siblings('.teammate-image-id');
+            var $img       = $button.siblings('img');
+            var $remove    = $button.siblings('.teammate-remove-image');
 
             $input.val(attachment.id || '');
 
@@ -56,11 +62,7 @@ jQuery(function ($) {
     $(document).on('click', '.teammate-link-choose-icon', function (e) {
         e.preventDefault();
 
-        var $button   = $(this);
-        var $row      = $button.closest('.teammate-link-row');
-        var $input    = $row.find('.teammate-link-icon-id');
-        var $img      = $row.find('.teammate-link-icon-preview');
-        var $remove   = $button.siblings('.teammate-link-remove-icon');
+        activeLinkRow = $(this).closest('.teammate-link-row');
 
         if (linkFrame) {
             linkFrame.open();
@@ -75,7 +77,13 @@ jQuery(function ($) {
         });
 
         linkFrame.on('select', function () {
+            if (!activeLinkRow || !activeLinkRow.length) {
+                return;
+            }
             var attachment = linkFrame.state().get('selection').first().toJSON();
+            var $input     = activeLinkRow.find('.teammate-link-icon-id');
+            var $img       = activeLinkRow.find('.teammate-link-icon-preview');
+            var $remove    = activeLinkRow.find('.teammate-link-remove-icon');
 
             $input.val(attachment.id || '');
 

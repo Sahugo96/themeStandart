@@ -9,8 +9,8 @@ if (is_array($service_section_data) && !empty($service_section_data)) {
   $title = $section['service_section_title'];
   $text = $section['service_section_text'];
 } else {
-  $title = theme_get_field('service_section_title', OPTION_ID);
-  $text = theme_get_field('service_section_text', OPTION_ID);
+  $title = '';
+  $text = '';
 }
 
 
@@ -106,9 +106,10 @@ $toggle_id = $section_id . '_toggle';
 
       <div class="fade-in-container service-section__grid">
         <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
-          <?php get_template_part('pages/sections/partials/service-card', null, [
+          <?php get_template_part('pages/sections/partials/services-card', null, [
             'taxonomy'          => $taxonomy,
             'selected_category' => $selected_category,
+            'class'             => 'service-section__item fade-in-element',
           ]); ?>
         <?php endwhile; ?>
       </div>

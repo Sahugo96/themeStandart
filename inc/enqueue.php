@@ -20,6 +20,19 @@ function disable_wp_emojicons() {
 }
 add_action('init', 'disable_wp_emojicons');
 
+function my_custom_masks_form_fields() {
+    ?>
+    <script type="text/javascript">
+        jQuery(document).ready(function ($) {
+            // Применяем маску к полю с классом 'phone-mask'
+            // Символ '0' обозначает обязательную цифру
+            $('input.phone-mask').mff_mask('+7 (000) 000-00-00');
+        });
+    </script>
+    <?php
+}
+add_action('wp_footer', 'my_custom_masks_form_fields', 111);
+
 // Отключение ненужных стилей и добавление пользовательских
 function theme_enqueue_scripts() {
     // Удаление ненужных стилей
@@ -33,13 +46,32 @@ function theme_enqueue_scripts() {
 
     // Добавление пользовательских скриптов (если требуется)
     // wp_enqueue_script('main-script', get_template_directory_uri() . '/assets/js/app.js', [], VERSION, true);
+    $splide_path = get_template_directory() . '/assets/js/libs/splide.min.js';
+    wp_enqueue_script(
+        'theme-splide',
+        get_template_directory_uri() . '/assets/js/libs/splide.min.js',
+        [],
+        file_exists($splide_path) ? (string) filemtime($splide_path) : VERSION,
+        true
+    );
+
+    $filter_splide_path = get_template_directory() . '/assets/js/modules/filterSplideInit.js';
+    if (file_exists($filter_splide_path)) {
+        wp_enqueue_script(
+            'theme-filter-splide',
+            get_template_directory_uri() . '/assets/js/modules/filterSplideInit.js',
+            ['theme-splide'],
+            (string) filemtime($filter_splide_path),
+            true
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'theme_enqueue_scripts');
 
 // Локализация данных для JS
 function output_localized_data() {
     $localized_data = [
-        'ajax_url' => admin_url('admin-ajax.php'),
+        'ajax_url' => theme_ajax_url(),
     ];
 
     echo '<script>';

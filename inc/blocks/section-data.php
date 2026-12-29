@@ -5,8 +5,8 @@ defined('ABSPATH') || exit;
 function theme_get_service_section_data(array $attrs): array
 {
     return [
-        'title' => ($attrs['title'] ?? '') !== '' ? $attrs['title'] : (theme_get_field('service_section_title', OPTION_ID) ?: ''),
-        'text'  => ($attrs['text'] ?? '') !== '' ? $attrs['text'] : (theme_get_field('service_section_text', OPTION_ID) ?: ''),
+        'title' => (string) ($attrs['title'] ?? ''),
+        'text'  => (string) ($attrs['text'] ?? ''),
     ];
 }
 
@@ -37,14 +37,12 @@ function theme_extract_post_ids_from_acf_items($items): array
 
 function theme_get_services_slider_data(array $attrs): array
 {
-    $title = ($attrs['title'] ?? '') !== '' ? $attrs['title'] : (theme_get_field('service_section_title', OPTION_ID) ?: '');
-    $text = ($attrs['text'] ?? '') !== '' ? $attrs['text'] : (theme_get_field('service_section_text', OPTION_ID) ?: '');
+    $title = (string) ($attrs['title'] ?? '');
+    $text = (string) ($attrs['text'] ?? '');
     $post_ids = [];
 
     if (!empty($attrs['postIds']) && is_array($attrs['postIds'])) {
         $post_ids = array_values(array_filter(array_map('intval', $attrs['postIds'])));
-    } else {
-        $post_ids = theme_extract_post_ids_from_acf_items(theme_get_field('service_section_items', OPTION_ID));
     }
 
     return [
@@ -62,9 +60,7 @@ function theme_get_services_slider_simple_data(array $attrs): array
 
 function theme_get_blog_slider_data(array $attrs): array
 {
-    $title = ($attrs['title'] ?? '') !== ''
-        ? $attrs['title']
-        : (theme_get_field('blog_section_title', OPTION_ID) ?: 'Статьи');
+    $title = ($attrs['title'] ?? '') !== '' ? $attrs['title'] : 'Статьи';
     $post_ids = [];
 
     if (!empty($attrs['postIds']) && is_array($attrs['postIds'])) {
@@ -192,25 +188,13 @@ function theme_block_attribute_to_acf_image(?array $image): ?array
 
 function theme_block_string_attr(array $attrs, string $key, string $option_key): string
 {
-    $value = $attrs[$key] ?? '';
-
-    if ($value !== '') {
-        return (string) $value;
-    }
-
-    return (string) (theme_get_field($option_key, OPTION_ID) ?: '');
+    return (string) ($attrs[$key] ?? '');
 }
 
 function theme_block_bool_attr(array $attrs, string $key, string $option_key): bool
 {
     if (array_key_exists($key, $attrs) && $attrs[$key] !== '' && $attrs[$key] !== null) {
         return (bool) $attrs[$key];
-    }
-
-    $option_value = theme_get_field($option_key, OPTION_ID);
-
-    if ($option_value !== null && $option_value !== '') {
-        return (bool) $option_value;
     }
 
     return false;
@@ -220,13 +204,7 @@ function theme_block_items_attr(array $attrs, string $key, string $option_key): 
 {
     $items = $attrs[$key] ?? null;
 
-    if (is_array($items) && !empty($items)) {
-        return $items;
-    }
-
-    $option_items = theme_get_field($option_key, OPTION_ID);
-
-    return is_array($option_items) ? $option_items : [];
+    return is_array($items) && !empty($items) ? $items : [];
 }
 
 function theme_normalize_block_link($link): array
@@ -250,7 +228,29 @@ function theme_block_link_attr(array $attrs, string $key, string $option_key): a
         return theme_normalize_block_link($override);
     }
 
-    return theme_normalize_block_link(theme_get_field($option_key, OPTION_ID));
+    return ['url' => '', 'title' => '', 'target' => ''];
+}
+
+/**
+ * Отзывы для секции: только опубликованные записи «Отзыв». Принимает WP_Post или ID
+ * (ACF-поле с отзывами может возвращать ID) и отбрасывает удалённые / черновики.
+ *
+ * @param mixed $items Записи или ID.
+ * @return WP_Post[]
+ */
+function theme_normalize_review_posts($items): array
+{
+    $posts = [];
+
+    foreach ((array) $items as $item) {
+        $post = $item instanceof WP_Post ? $item : (is_numeric($item) ? get_post((int) $item) : null);
+
+        if ($post instanceof WP_Post && $post->post_type === 'review' && $post->post_status === 'publish') {
+            $posts[] = $post;
+        }
+    }
+
+    return $posts;
 }
 
 function theme_get_reviews_section_data(array $attrs, $section = null): array
@@ -284,28 +284,44 @@ function theme_get_reviews_section_data(array $attrs, $section = null): array
             }
         }
     } else {
-        // Без выбора в блоке: отзывы из таба «Отзывы» (пусто = все), затем прежняя ACF-опция.
+        // Без выбора в блоке: отзывы из таба «Отзывы» (пусто = все).
         $tab_ids = array_values(array_filter(array_map('intval', (array) ($tab['ids'] ?? []))));
-        $fallback = $tab_ids ? [] : theme_get_field('reviews_review', OPTION_ID);
-        $reviews = is_array($fallback) ? $fallback : [];
+        $reviews = get_posts([
+            'post_type'      => 'review',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'post__in'       => $tab_ids,
+            'orderby'        => $tab_ids ? 'post__in' : 'menu_order date',
+            'order'          => $tab_ids ? 'ASC' : 'DESC',
+        ]);
+    }
 
-        if (empty($reviews)) {
-            $reviews = get_posts([
-                'post_type'      => 'review',
-                'post_status'    => 'publish',
-                'posts_per_page' => -1,
-                'post__in'       => $tab_ids,
-                'orderby'        => $tab_ids ? 'post__in' : 'menu_order date',
-                'order'          => $tab_ids ? 'ASC' : 'DESC',
-            ]);
+    $reviews = theme_normalize_review_posts($reviews);
+
+    // Если отзывы из таба не найдены (например, отзывам не назначен язык),
+    // берём отзывы без фильтра по языку, чтобы секция не пропадала.
+    if (empty($reviews) && empty($post_ids)) {
+        $tab_ids = $tab_ids ?? [];
+        $query = [
+            'post_type'      => 'review',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'post__in'       => $tab_ids,
+            'orderby'        => $tab_ids ? 'post__in' : 'menu_order date',
+            'order'          => $tab_ids ? 'ASC' : 'DESC',
+        ];
+        $reviews = theme_normalize_review_posts(get_posts($query));
+
+        if (empty($reviews) && function_exists('pll_current_language')) {
+            $reviews = theme_normalize_review_posts(get_posts($query + ['lang' => '']));
         }
     }
 
     return [
-        // Заголовок: блок → таб «Отзывы» в дефолтах блоков → ACF-опция.
-        'title'             => $title !== '' ? $title : ($tab_title !== '' ? $tab_title : (theme_get_field('reviews_title', OPTION_ID) ?: 'Отзывы')),
-        'reviews_list'      => theme_get_field('reviews_list', OPTION_ID) ?: [],
-        'reviews_list_hide' => (bool) theme_get_field('reviews_list_hide', OPTION_ID),
+        // Заголовок: блок → таб «Отзывы» в дефолтах блоков → «Отзывы».
+        'title'             => $title !== '' ? $title : ($tab_title !== '' ? $tab_title : 'Отзывы'),
+        'reviews_list'      => [],
+        'reviews_list_hide' => false,
         'reviews'           => $reviews,
     ];
 }

@@ -27,31 +27,8 @@ function tolstenko_merge_block_defaults_data( $base, $saved ) {
 		return $base;
 	}
 
-	// Пустое значение в сохранённых данных = «поле не заполнено»:
-	// не затираем непустой дефолт из схемы (иначе секции с пустыми
-	// сохранёнными полями/списками перестают выводиться).
-	foreach ( $saved as $saved_key => $saved_value ) {
-		if ( ! array_key_exists( $saved_key, $base ) ) {
-			continue;
-		}
-
-		$base_value = $base[ $saved_key ];
-
-		// Пустая строка vs непустая строка в схеме.
-		if ( is_string( $saved_value ) ) {
-			if ( trim( $saved_value ) === '' && is_string( $base_value ) && trim( $base_value ) !== '' ) {
-				unset( $saved[ $saved_key ] );
-			}
-
-			continue;
-		}
-
-		// Пустой список vs непустой список в схеме.
-		if ( is_array( $saved_value ) && empty( $saved_value ) && is_array( $base_value ) && ! empty( $base_value ) ) {
-			unset( $saved[ $saved_key ] );
-		}
-	}
-
+	// Ключ есть в $saved — сохранённое значение имеет приоритет, даже если оно пустое
+	// ('' или []); из схемы берутся только ключи, которых ещё нет в $saved.
 	$data = array_replace_recursive( $base, $saved );
 	foreach ( $saved as $key => $value ) {
 		if ( ! is_array( $value ) ) {
@@ -126,6 +103,21 @@ function tolstenko_get_block_defaults( $block ) {
  * @param string $block Ключ блока.
  * @return array
  */
+/**
+ * Таб «Плитка статей» ещё не сохранён: раньше плитка брала шапку из таба «Статьи» —
+ * берём оттуда надзаголовок и заголовок, чтобы вид не поменялся.
+ *
+ * @param array $base Схема blog_tiles.
+ * @param array $bsf  Сохранённый таб blog_section_filters.
+ * @return array
+ */
+function tolstenko_blog_tiles_legacy_defaults( $base, $bsf ) {
+	return tolstenko_merge_block_defaults_data(
+		$base,
+		array_intersect_key( $bsf, array( 'badge' => true, 'title' => true ) )
+	);
+}
+
 function tolstenko_get_block_defaults_raw( $block ) {
 	$schema = tolstenko_block_defaults_schema();
 	$base = isset( $schema[ $block ] ) ? $schema[ $block ] : array();
@@ -135,6 +127,9 @@ function tolstenko_get_block_defaults_raw( $block ) {
 			$data = tolstenko_merge_block_defaults_data( $base, $saved['service_section'] );
 			$data['ids'] = tolstenko_sanitize_service_section_ids( $data['ids'] ?? array() );
 			return $data;
+		}
+		if ( $block === 'blog_tiles' && is_array( $saved ) && isset( $saved['blog_section_filters'] ) && is_array( $saved['blog_section_filters'] ) ) {
+			return tolstenko_blog_tiles_legacy_defaults( $base, $saved['blog_section_filters'] );
 		}
 		return $base;
 	}

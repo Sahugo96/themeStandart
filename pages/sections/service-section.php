@@ -12,9 +12,9 @@ if (is_array($services_slider_data) && !empty($services_slider_data)) {
   $text = $section['service_section_text'];
   $items = $section['service_section_items'];
 } else {
-  $title = theme_get_field('service_section_title', OPTION_ID);
-  $text = theme_get_field('service_section_text', OPTION_ID);
-  $items = theme_get_field('service_section_items');
+  $title = '';
+  $text = '';
+  $items = [];
 }
 
 if (!empty($items) && empty($post_ids)) {
@@ -125,7 +125,10 @@ $section_query = new WP_Query(theme_get_services_slider_query_args([
         <div class="splide__track">
           <div class="service-section__splide-list splide__list">
             <?php while ($section_query->have_posts()) : $section_query->the_post(); ?>
-              <?php get_template_part('pages/sections/partials/service-card', null, ['taxonomy' => $taxonomy]); ?>
+              <?php get_template_part('pages/sections/partials/services-card', null, [
+                'taxonomy' => $taxonomy,
+                'class'    => 'splide__slide fade-in-element',
+              ]); ?>
             <?php endwhile; ?>
           </div>
         </div>

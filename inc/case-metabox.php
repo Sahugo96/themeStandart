@@ -8,6 +8,55 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Регистрация метаполей CPT «Кейс» для REST API (Gutenberg).
+ * Без этого блочный редактор не сохраняет метаполя.
+ */
+add_action( 'init', 'tolstenko_register_case_meta' );
+function tolstenko_register_case_meta() {
+	$string_meta = array(
+		'case_title',
+		'case_card_title',
+		'case_card_text',
+		'case_card_consult_url',
+		'case_category_title',
+		'case_related_hidden',
+		'case_related_title',
+	);
+	$array_meta = array(
+		'case_items',
+		'case_indicators',
+		'case_related_ids',
+	);
+
+	foreach ( $string_meta as $key ) {
+		register_meta( 'post', $key, array(
+			'type'         => 'string',
+			'single'       => true,
+			'object_subtype' => 'case',
+			'show_in_rest' => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
+		) );
+	}
+
+	foreach ( $array_meta as $key ) {
+		register_meta( 'post', $key, array(
+			'type'         => 'string',
+			'single'       => false,
+			'object_subtype' => 'case',
+			'show_in_rest' => true,
+			'sanitize_callback' => function( $value ) {
+				if ( is_array( $value ) ) {
+					return $value;
+				}
+				return maybe_unserialize( $value );
+			},
+			'auth_callback' => function() { return current_user_can( 'edit_posts' ); },
+		) );
+	}
+}
+
 add_action( 'add_meta_boxes', 'tolstenko_case_add_metabox' );
 add_action( 'save_post_case', 'tolstenko_case_save_metabox', 10, 2 );
 add_action( 'admin_enqueue_scripts', 'tolstenko_case_metabox_assets' );
@@ -101,8 +150,11 @@ function tolstenko_case_render_indicator_row( $idx, $icon_id, $criteria, $value 
 function tolstenko_case_render_metabox( $post ) {
 	wp_nonce_field( 'tolstenko_case_save', 'tolstenko_case_nonce' );
 
-	$card_title = (string) tolstenko_case_meta( $post->ID, 'case_title', '' );
-	$items_raw  = tolstenko_case_meta( $post->ID, 'case_items', array() );
+	$card_title        = (string) tolstenko_case_meta( $post->ID, 'case_title', '' );
+	$card_card_title   = (string) tolstenko_case_meta( $post->ID, 'case_card_title', '' );
+	$card_text         = (string) tolstenko_case_meta( $post->ID, 'case_card_text', '' );
+	$card_consult_url  = (string) tolstenko_case_meta( $post->ID, 'case_card_consult_url', '' );
+	$items_raw         = tolstenko_case_meta( $post->ID, 'case_items', array() );
 	$items      = is_array( $items_raw ) ? $items_raw : array();
 	if ( empty( $items ) ) {
 		$items = array( array( 'value' => '', 'text' => '' ) );
@@ -134,6 +186,21 @@ function tolstenko_case_render_metabox( $post ) {
 		<p class="tolstenko-case-field">
 			<label for="tolstenko_case_title"><strong><?php esc_html_e( 'Заголовок на карточке', 'tolstenko-theme' ); ?></strong></label><br>
 			<input type="text" id="tolstenko_case_title" name="tolstenko_case_title" value="<?php echo esc_attr( $card_title ); ?>" placeholder="<?php esc_attr_e( 'Пусто = заголовок записи', 'tolstenko-theme' ); ?>">
+		</p>
+
+		<p class="tolstenko-case-field">
+			<label for="tolstenko_case_card_title"><strong><?php esc_html_e( 'Заголовок карточки (для блока «Кейсы»)', 'tolstenko-theme' ); ?></strong></label><br>
+			<input type="text" id="tolstenko_case_card_title" name="tolstenko_case_card_title" value="<?php echo esc_attr( $card_card_title ); ?>" placeholder="<?php esc_attr_e( 'Пусто = как заголовок записи', 'tolstenko-theme' ); ?>">
+		</p>
+
+		<p class="tolstenko-case-field">
+			<label for="tolstenko_case_card_text"><strong><?php esc_html_e( 'Описание карточки', 'tolstenko-theme' ); ?></strong></label><br>
+			<textarea id="tolstenko_case_card_text" name="tolstenko_case_card_text" rows="3"><?php echo esc_textarea( $card_text ); ?></textarea>
+		</p>
+
+		<p class="tolstenko-case-field">
+			<label for="tolstenko_case_card_consult_url"><strong><?php esc_html_e( 'Ссылка на консультацию', 'tolstenko-theme' ); ?></strong></label><br>
+			<input type="url" id="tolstenko_case_card_consult_url" name="tolstenko_case_card_consult_url" value="<?php echo esc_attr( $card_consult_url ); ?>" placeholder="<?php esc_attr_e( 'Пусто = модалка #modal', 'tolstenko-theme' ); ?>">
 		</p>
 
 		<p class="tolstenko-case-field">
@@ -399,4 +466,144 @@ function tolstenko_case_save_metabox( $post_id, $post ) {
 	} else {
 		delete_post_meta( $post_id, 'case_items' );
 	}
+
+	// Карточка кейса: заголовок, описание, ссылка на консультацию.
+	$case_card_title = isset( $_POST['tolstenko_case_card_title'] ) ? sanitize_text_field( wp_unslash( $_POST['tolstenko_case_card_title'] ) ) : '';
+	if ( $case_card_title !== '' ) {
+		update_post_meta( $post_id, 'case_card_title', $case_card_title );
+	} else {
+		delete_post_meta( $post_id, 'case_card_title' );
+	}
+
+	$case_card_text = isset( $_POST['tolstenko_case_card_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['tolstenko_case_card_text'] ) ) : '';
+	if ( $case_card_text !== '' ) {
+		update_post_meta( $post_id, 'case_card_text', $case_card_text );
+	} else {
+		delete_post_meta( $post_id, 'case_card_text' );
+	}
+
+	$case_card_consult_url = isset( $_POST['tolstenko_case_card_consult_url'] ) ? esc_url_raw( wp_unslash( $_POST['tolstenko_case_card_consult_url'] ), array( 'http', 'https', '#' ) ) : '';
+	if ( $case_card_consult_url !== '' ) {
+		update_post_meta( $post_id, 'case_card_consult_url', $case_card_consult_url );
+	} else {
+		delete_post_meta( $post_id, 'case_card_consult_url' );
+	}
+}
+
+/* ========================================================================
+ * Метабокс «Похожие кейсы» (CPT case).
+ * Новые мета-поля: case_related_hidden, case_related_title, case_related_ids.
+ * ======================================================================== */
+
+add_action( 'add_meta_boxes_case', 'tolstenko_case_related_add_metabox' );
+function tolstenko_case_related_add_metabox() {
+	add_meta_box(
+		'tolstenko_case_related',
+		__( 'Похожие кейсы', 'tolstenko-theme' ),
+		'tolstenko_case_related_render_metabox',
+		'case',
+		'side',
+		'default'
+	);
+}
+
+function tolstenko_case_related_render_metabox( $post ) {
+	wp_nonce_field( 'tolstenko_case_related_save', 'tolstenko_case_related_nonce' );
+
+	$hidden   = (string) get_post_meta( $post->ID, 'case_related_hidden', true );
+	$title    = (string) get_post_meta( $post->ID, 'case_related_title', true );
+	$related  = tolstenko_sanitize_ids( get_post_meta( $post->ID, 'case_related_ids', true ) );
+
+	tolstenko_post_select_print_assets();
+	?>
+	<style>
+		.tolstenko-case-related .tolstenko-cr-field{margin:0 0 12px}
+		.tolstenko-case-related .tolstenko-cr-field input[type=text],
+		.tolstenko-case-related .tolstenko-cr-field textarea{width:100%}
+		.tolstenko-case-related .description{color:#646970;margin:4px 0 0;font-size:12px}
+	</style>
+
+	<div class="tolstenko-case-related" id="tolstenko-case-related">
+		<p class="tolstenko-cr-field">
+			<label for="tolstenko_case_related_hidden"><strong><?php esc_html_e( 'Скрыть блок «Похожие кейсы»', 'tolstenko-theme' ); ?></strong></label><br>
+			<input type="hidden" name="tolstenko_case_related_hidden" value="0">
+			<input type="checkbox" id="tolstenko_case_related_hidden" name="tolstenko_case_related_hidden" value="1" <?php checked( $hidden, '1' ); ?>>
+		</p>
+
+		<p class="tolstenko-cr-field">
+			<label for="tolstenko_case_related_title"><strong><?php esc_html_e( 'Заголовок секции', 'tolstenko-theme' ); ?></strong></label><br>
+			<input type="text" id="tolstenko_case_related_title" name="tolstenko_case_related_title" value="<?php echo esc_attr( $title ); ?>" placeholder="<?php esc_attr_e( 'Похожие кейсы', 'tolstenko-theme' ); ?>">
+		</p>
+
+		<div class="tolstenko-cr-field">
+			<strong><?php esc_html_e( 'Кейсы', 'tolstenko-theme' ); ?></strong>
+			<p class="description" style="margin:4px 0 8px;"><?php esc_html_e( 'Пусто — последние кейсы. Текущий кейс исключается.', 'tolstenko-theme' ); ?></p>
+			<?php
+			tolstenko_render_post_select(
+				'tolstenko_case_related_ids',
+				$related,
+				'case',
+				'',
+				array( 'exclude_ids' => array( (int) $post->ID ) )
+			);
+			?>
+		</div>
+	</div>
+	<?php
+}
+
+add_action( 'save_post_case', 'tolstenko_case_related_save_metabox', 10, 2 );
+function tolstenko_case_related_save_metabox( $post_id, $post ) {
+	if ( ! isset( $_POST['tolstenko_case_related_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tolstenko_case_related_nonce'] ) ), 'tolstenko_case_related_save' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+
+	$hidden = (
+		isset( $_POST['tolstenko_case_related_hidden'] )
+		&& '1' === (string) wp_unslash( $_POST['tolstenko_case_related_hidden'] )
+	) ? '1' : '0';
+	update_post_meta( $post_id, 'case_related_hidden', $hidden );
+
+	$title = isset( $_POST['tolstenko_case_related_title'] ) ? sanitize_text_field( wp_unslash( $_POST['tolstenko_case_related_title'] ) ) : '';
+	update_post_meta( $post_id, 'case_related_title', $title );
+
+	$raw_ids = isset( $_POST['tolstenko_case_related_ids'] ) ? $_POST['tolstenko_case_related_ids'] : array();
+	if ( ! is_array( $raw_ids ) ) {
+		$raw_ids = array( $raw_ids );
+	}
+	$rel_ids = array();
+	foreach ( $raw_ids as $id ) {
+		$id = (int) $id;
+		if ( $id > 0 && $id !== (int) $post_id ) {
+			$rel_ids[] = $id;
+		}
+	}
+	$rel_ids = array_values( array_unique( $rel_ids ) );
+	update_post_meta( $post_id, 'case_related_ids', $rel_ids );
+}
+
+/**
+ * Данные «Похожих кейсов» для кейса (для theme_get_case_section_data()).
+ * null — блок на кейсе скрыт.
+ *
+ * @param int $post_id Post ID.
+ * @return array|null
+ */
+function tolstenko_get_case_related_overrides( $post_id = 0 ) {
+	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+
+	if ( get_post_meta( $post_id, 'case_related_hidden', true ) === '1' ) {
+		return null;
+	}
+
+	return array(
+		'title'   => trim( (string) get_post_meta( $post_id, 'case_related_title', true ) ),
+		'postIds' => tolstenko_sanitize_ids( get_post_meta( $post_id, 'case_related_ids', true ) ),
+	);
 }

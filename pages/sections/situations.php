@@ -57,7 +57,7 @@ $slides = array_chunk($items, 2);
                       <circle cx="15" cy="15" r="15"/>
                       <path d="M8.5 15h13M16.5 10l5 5-5 5"/>
                     </svg>
-                    <h3 class="situations__card-title"><?= $card['title'] ?? ''; ?></h3>
+                    <div class="situations__card-title"><?= $card['title'] ?? ''; ?></div>
                   </div>
                   <p class="situations__card-text reg-par-14-20"><?= $card['text'] ?? ''; ?></p>
                 </article>
@@ -66,6 +66,19 @@ $slides = array_chunk($items, 2);
           <?php endforeach; ?>
 
         </div>
+      </div>
+
+      <div class="splide__arrows splide__arrows--ltr">
+        <button class="splide__arrow splide__arrow--prev" type="button" aria-label="Предыдущий слайд">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button class="splide__arrow splide__arrow--next" type="button" aria-label="Следующий слайд">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.8332 10H4.99987M9.16654 5L4.7558 9.41074C4.43036 9.73618 4.43036 10.2638 4.7558 10.5893L9.16654 15" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
 
       <div class="splide__bottom">

@@ -15,8 +15,8 @@ defined('ABSPATH') || exit;
 $attrs      = isset($args['attributes']) && is_array($args['attributes']) ? $args['attributes'] : [];
 $is_listing = is_post_type_archive('blog') || is_tax('blog_cat');
 
-$title = trim((string) ($attrs['title'] ?? '')) ?: (string) theme_get_field('blog_section_title', OPTION_ID);
-$text  = trim((string) ($attrs['text'] ?? '')) ?: (string) theme_get_field('blog_section_text', OPTION_ID);
+$title = trim((string) ($attrs['title'] ?? ''));
+$text  = trim((string) ($attrs['text'] ?? ''));
 
 $per_page    = theme_get_blog_grid_per_page($attrs);
 $show_filter = !array_key_exists('showFilter', $attrs) || !empty($attrs['showFilter']);

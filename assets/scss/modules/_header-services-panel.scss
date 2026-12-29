@@ -1,5 +1,5 @@
 .header-services {
-  display: none;
+  display: block;
   position: absolute;
   top: 100%;
   left: 0;
@@ -7,7 +7,11 @@
   margin: 0 auto;
   width: 100%;
   padding: vw(10px, $mobile) 0 vw(20px, $mobile);
-  z-index: 14;
+  z-index: 15;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s linear, visibility .3s linear;
 
   @media (min-width: $desk) {
     padding: vw(10px, $desktop) 0 vw(20px, $desktop);
@@ -17,9 +21,24 @@
     padding: vw(10px, $desktop_large) 0 vw(20px, $desktop_large);
   }
 
+  &::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    backdrop-filter: blur(5px);
+    background-color: rgba(#000000, .65);
+    pointer-events: none;
+  }
+
   .header.is-services-open & {
     @media (min-width: $desk) {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
     }
   }
 
@@ -28,19 +47,24 @@
     grid-template-columns: 1fr;
     gap: vw(20px, $mobile);
     padding: 0;
-    background-color: var(--gray-5-color);
+    background-color: var(--dark-bg-color);
+    border: 1px solid var(--dark-bg-stoke-color);
+    box-shadow: 0 vw(10px, $mobile) vw(30px, $mobile) rgba(0, 0, 0, 0.35);
+    overflow: hidden;
 
     @media (min-width: $desk) {
       grid-template-columns: vw(200px, $desktop) minmax(0, 1fr) vw(280px, $desktop);
       gap: vw(24px, $desktop);
       padding: 0;
       align-items: stretch;
+      box-shadow: 0 vw(10px, $desktop) vw(30px, $desktop) rgba(0, 0, 0, 0.35);
     }
 
     @media (min-width: $desk_large) {
       grid-template-columns: vw(220px, $desktop_large) minmax(0, 1fr) vw(300px, $desktop_large);
       gap: vw(24px, $desktop_large);
       padding: 0;
+      box-shadow: 0 vw(10px, $desktop_large) vw(30px, $desktop_large) rgba(0, 0, 0, 0.35);
     }
   }
 
@@ -65,8 +89,8 @@
     width: 100%;
     text-align: left;
     text-transform: uppercase;
-    color: var(--white-color);
-    background-color: var(--gray-15-color);
+    color: var(--light-bg-color);
+    background-color: var(--dark-bg-plank-color);
     border: 0;
     border-radius: vw(10px, $mobile);
     padding: vw(14px, $mobile) vw(16px, $mobile);
@@ -85,20 +109,20 @@
 
     @media (any-hover: hover) {
       &:hover:not(.is-active) {
-        background-color: var(--gray-20-color);
+        background-color: var(--dark-bg-stoke-color);
       }
     }
 
     &.is-active {
-      color: var(--black-color);
-      background-color: var(--brand-accent-yellow-color);
+      color: var(--main-text-color);
+      background-color: var(--accent-color);
     }
   }
 
   &__content {
     min-width: 0;
     padding: vw(20px, $mobile);
-    background-color: var(--gray-15-color);
+    background-color: var(--dark-bg-plank-color);
     max-height: 350px;
     overflow-y: auto;
 
@@ -155,7 +179,7 @@
   &__group-title {
     display: block;
     margin-bottom: vw(12px, $mobile);
-    color: var(--white-color);
+    color: var(--light-bg-color);
     text-transform: uppercase;
     transition: color .3s linear;
 
@@ -169,7 +193,7 @@
 
     @media (any-hover: hover) {
       &:hover {
-        color: var(--brand-accent-yellow-color);
+        color: var(--accent-color);
       }
     }
   }
@@ -193,12 +217,12 @@
 
   &__link {
     display: block;
-    color: var(--gray-70-color);
+    color: var(--additional-gray-color);
     transition: color .3s linear;
 
     @media (any-hover: hover) {
       &:hover {
-        color: var(--white-color);
+        color: var(--light-bg-color);
       }
     }
   }
@@ -222,12 +246,12 @@
   }
 
   &__cta-title {
-    color: var(--gray-70-color);
+    color: var(--light-bg-color);
     text-transform: uppercase;
   }
 
   &__cta-text {
-    color: var(--gray-45-color);
+    color: var(--additional-gray-color);
   }
 
   &__cta-btn {
@@ -251,6 +275,7 @@
       max-width: vw(20px, $mobile);
       min-width: vw(20px, $mobile);
       height: auto;
+      fill: none;
 
       @media (min-width: $desk) {
         max-width: vw(20px, $desktop);
@@ -262,11 +287,23 @@
         min-width: vw(20px, $desktop_large);
       }
     }
+
+    @media (any-hover: hover) {
+      &:hover svg {
+        fill: none;
+      }
+    }
   }
 }
 
 .header__bottom-service.is-active {
   @media (min-width: $desk) {
-    background-color: var(--brand-accent-red-m-color);
+    color: var(--main-text-color);
+    border-color: var(--light-bg-color);
+    background-color: var(--light-bg-color);
+
+    svg {
+      fill: var(--main-text-color);
+    }
   }
 }

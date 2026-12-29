@@ -35,25 +35,11 @@ $teammate_name = '';
 $teammate_image = ['url' => '', 'srcset' => '', 'sizes' => '', 'alt' => ''];
 $teammate_tags = [];
 
-// Сотрудник не выбран — первый из «Команды».
-if ($teammate_id <= 0) {
-  $teammate_first = get_posts([
-    'post_type'      => 'teammate',
-    'post_status'    => 'publish',
-    'posts_per_page' => 1,
-    'orderby'        => 'menu_order date',
-    'order'          => 'ASC',
-    'fields'         => 'ids',
-  ]);
-  $teammate_id = (int) ($teammate_first[0] ?? 0);
-}
+// Член команды на языке страницы (перевод выбранного), не выбран / нет перевода — первый из «Команды».
+$teammate_id = theme_teammate_resolve($teammate_id);
 
-if ($teammate_id > 0 && ($teammate_post = get_post($teammate_id))) {
-    $teammate_name = trim((string) get_post_meta($teammate_id, 'teammate_name', true));
-
-    if ($teammate_name === '') {
-        $teammate_name = get_the_title($teammate_post);
-    }
+if ($teammate_id > 0) {
+    $teammate_name = theme_teammate_name($teammate_id);
 
     $teammate_image = tolstenko_contact_get_image_attrs((int) get_post_meta($teammate_id, 'teammate_image_id', true));
 
@@ -82,7 +68,7 @@ if ($teammate_id > 0 && ($teammate_post = get_post($teammate_id))) {
         <?php foreach ($items as $index => $item) : ?>
           <div class="faq__item<?= $index === 0 ? ' active' : ''; ?>" data-accordion-item>
             <button type="button" class="faq__item-top" data-accordion-btn aria-expanded="<?= $index === 0 ? 'true' : 'false'; ?>">
-              <p class="faq__item-title h4-16-20"><?= $item['quest'] ?? ''; ?></p>
+              <p class="faq__item-title h4-16-20"><?= $item['quest'] ?? $item['question'] ?? ''; ?></p>
 
               <svg class="faq__item-plus" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M9.99992 3.33398V16.6673M16.6666 10.0007L3.33325 10.0007" stroke-width="2" stroke-linecap="round" />
@@ -90,7 +76,7 @@ if ($teammate_id > 0 && ($teammate_post = get_post($teammate_id))) {
             </button>
 
             <div class="faq__item-body">
-              <div class="faq__item-inner reg-par-14-20"><?= $item['unswer'] ?? ''; ?></div>
+              <div class="faq__item-inner reg-par-14-20"><?= $item['unswer'] ?? $item['answer'] ?? ''; ?></div>
             </div>
           </div>
         <?php endforeach; ?>
@@ -109,7 +95,8 @@ if ($teammate_id > 0 && ($teammate_post = get_post($teammate_id))) {
         <?php endif; ?>
 
         <div class="faq__form form form--dark br-20">
-          <?php echo do_shortcode('[contact-form-7 id="11f8139" title="Телефон"]'); ?>
+          <?php // На английском — форма «Телефон (en)», если создана (theme_cf7_shortcode). ?>
+          <?php echo do_shortcode(theme_cf7_shortcode('11f8139', 'Телефон')); ?>
         </div>
 
         <?php if ($teammate_name !== '' || $faq_phone !== '' || $faq_tg_link !== '') : ?>

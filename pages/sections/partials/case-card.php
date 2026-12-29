@@ -39,9 +39,9 @@ if ($case_tag === '') {
     <span class="cases__card-tag"><?= esc_html($case_tag); ?></span>
   <?php endif; ?>
 
-  <h3 class="cases__card-title">
+  <div class="cases__card-title">
     <a class="cases__card-title-link" href="<?= esc_url($case_link); ?>"><?= $case_title; ?></a>
-  </h3>
+  </div>
 
   <?php if (!empty($case_steps)) : ?>
     <div class="cases__story">

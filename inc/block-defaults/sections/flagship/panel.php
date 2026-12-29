@@ -30,7 +30,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<input type="text" name="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][title]" value="<?php echo esc_attr( $it['title'] ?? '' ); ?>" placeholder="Название программы">
 						</div>
 						<div class="row"><textarea name="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][text]" rows="3" placeholder="Описание (HTML)"><?php echo esc_textarea( $it['text'] ?? '' ); ?></textarea></div>
-						<div class="row"><textarea name="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][facts]" rows="3" placeholder="Факты (по одному в строке: «Подпись: значение»)"><?php echo esc_textarea( $it['facts'] ?? '' ); ?></textarea></div>
+						<div class="row"><div class="muted"><?php esc_html_e( 'Факты (иконка + параметр + значение)', 'tolstenko-theme' ); ?></div></div>
+			<div data-repeater-list="flagship-facts-list" data-name-prefix="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][facts]">
+				<?php foreach ( (array) ( $it['facts'] ?? array() ) as $f_idx => $fact ) : ?>
+					<?php
+					$fact = is_array( $fact ) ? $fact : array();
+					$fact_icon_id = (int) ( $fact['icon'] ?? 0 );
+					$fact_icon_url = $fact_icon_id ? wp_get_attachment_image_url( $fact_icon_id, 'thumbnail' ) : '';
+					?>
+					<div class="repeater-item" data-repeater-item>
+						<div class="cols">
+							<input type="hidden" class="tolstenko-defaults-icon-id" name="<?php echo esc_attr( 'tolstenko_block_defaults[flagship][cards][' . (int) $idx . '][facts][' . (int) $f_idx . '][icon]' ); ?>" value="<?php echo (int) $fact_icon_id; ?>">
+							<button type="button" class="button tolstenko-defaults-pick-icon"><?php esc_html_e( 'Иконка', 'tolstenko-theme' ); ?></button>
+							<input type="text" name="<?php echo esc_attr( 'tolstenko_block_defaults[flagship][cards][' . (int) $idx . '][facts][' . (int) $f_idx . '][param]' ); ?>" value="<?php echo esc_attr( $fact['param'] ?? '' ); ?>" placeholder="Параметр">
+							<input type="text" name="<?php echo esc_attr( 'tolstenko_block_defaults[flagship][cards][' . (int) $idx . '][facts][' . (int) $f_idx . '][value]' ); ?>" value="<?php echo esc_attr( $fact['value'] ?? '' ); ?>" placeholder="Значение">
+							<button type="button" class="button move-btn" data-move-up title="Вверх">↑</button>
+							<button type="button" class="button move-btn" data-move-down title="Вниз">↓</button>
+							<button type="button" class="button" data-remove-item><?php esc_html_e( 'Удалить', 'tolstenko-theme' ); ?></button>
+						</div>
+						<div class="icon-preview" style="margin-top:8px;"><?php if ( $fact_icon_url ) : ?><img src="<?php echo esc_url( $fact_icon_url ); ?>" alt=""><?php endif; ?></div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<div class="actions"><button type="button" class="button" data-add-item="flagship-facts-list"><?php esc_html_e( 'Добавить факт', 'tolstenko-theme' ); ?></button></div>
 						<div class="cols">
 							<input type="text" name="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][btn_text]" value="<?php echo esc_attr( $it['btn_text'] ?? '' ); ?>" placeholder="Кнопка">
 							<input type="text" name="tolstenko_block_defaults[flagship][cards][<?php echo (int) $idx; ?>][btn_url]" value="<?php echo esc_attr( $it['btn_url'] ?? '' ); ?>" placeholder="Ссылка кнопки">

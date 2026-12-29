@@ -29,14 +29,17 @@
   &__title {
     color: var(--main-text-color);
     span {
-      display: block;
+      // display: block;
     }
   }
 
   // Трек не обрезаем на десктопе: следующая карточка «выглядывает» справа
-  &__splide .splide__track {
-    @media (min-width: $desk) {
-      overflow: visible;
+  &__splide {
+    position: relative;
+    .splide__track {
+      @media (min-width: $desk) {
+        overflow: visible;
+      }
     }
   }
 
@@ -352,4 +355,5 @@
   &.section .splide .splide__pagination__page.is-active {
     background-color: var(--accent-color);
   }
+
 }

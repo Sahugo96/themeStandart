@@ -29,26 +29,6 @@ class Get {
     }
 
     /**
-     * Получить ID опции на основе языка.
-     *
-     * @param int $defaultId ID для других языков.
-     * @return int|null ID на основе текущего языка или null.
-     */
-    public static function option_id($defaultId = 26) {
-        if (defined('LANG')) {
-            switch (LANG) {
-                case 'en':
-                    return 33;
-                case 'ru':
-                    return 26;
-                default:
-                    return $defaultId;
-            }
-        }
-        return null;
-    }
-
-    /**
      * Получить значение по ключу из массива с учетом языка.
      *
      * @param array $data Ассоциативный массив, где ключи — языковые коды.

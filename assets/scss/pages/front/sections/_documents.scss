@@ -97,11 +97,15 @@
     }
   }
 
-  .splide__track {
-    overflow: visible;
+  &__splide {
+    position: relative;
+    .splide__track {
+      overflow: visible;
+    }
   }
   &.section.section--white .splide .splide__pagination__page,
   &.section.section--white .splide .splide__pagination__page.is-active {
     background-color: var(--accent-color);
   }
+
 }
