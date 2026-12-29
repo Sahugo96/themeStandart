@@ -4386,12 +4386,32 @@ body:has(> #wpadminbar) .header {
   overflow: hidden;
   pointer-events: none;
 }
+.form__radio-links {
+  display: block;
+  margin-top: 2.584vw;
+}
+@media (min-width: 992px) {
+  .form__radio-links {
+    margin-top: 0.781vw;
+  }
+}
+@media (min-width: 1441px) {
+  .form__radio-links {
+    margin-top: 0.521vw;
+  }
+}
 .form__radio-link {
   cursor: pointer;
   position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
   width: 100%;
   height: 10.336vw;
   border-radius: 2.584vw;
@@ -4758,7 +4778,7 @@ body:has(> #wpadminbar) .header {
 }
 .form--dark .form__submit.default-btn {
   height: 14.47vw;
-  margin: 2.584vw 0 4.134vw;
+  margin: 3.101vw 0 4.134vw;
   border-radius: 3.876vw;
   color: var(--white-color);
   background-color: var(--form-accent);
@@ -4766,14 +4786,14 @@ body:has(> #wpadminbar) .header {
 @media (min-width: 992px) {
   .form--dark .form__submit.default-btn {
     height: 4.688vw;
-    margin: 0.781vw 0 1.563vw;
+    margin: 1.172vw 0 1.563vw;
     border-radius: 1.172vw;
   }
 }
 @media (min-width: 1441px) {
   .form--dark .form__submit.default-btn {
     height: 3.125vw;
-    margin: 0.521vw 0 1.042vw;
+    margin: 0.781vw 0 1.042vw;
     border-radius: 0.781vw;
   }
 }

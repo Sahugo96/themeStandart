@@ -216,6 +216,16 @@
     overflow: hidden;
     pointer-events: none;
   }
+  &__radio-links {
+    display: block;
+    margin-top: vw(10px, $mobile);
+    @media (min-width: $desk) {
+      margin-top: vw(10px, $desktop);
+    }
+    @media (min-width: $desk_large) {
+      margin-top: vw(10px, $desktop_large);
+    }
+  }
   &__radio-link {
     cursor: pointer;
     position: relative;
@@ -526,18 +536,18 @@
 
   .form__submit.default-btn {
     height: vw(56px, $mobile);
-    margin: vw(10px, $mobile) 0 vw(16px, $mobile);
+    margin: vw(12px, $mobile) 0 vw(16px, $mobile);
     border-radius: vw(15px, $mobile);
     color: var(--white-color);
     background-color: var(--form-accent);
     @media (min-width: $desk) {
       height: vw(60px, $desktop);
-      margin: vw(10px, $desktop) 0 vw(20px, $desktop);
+      margin: vw(15px, $desktop) 0 vw(20px, $desktop);
       border-radius: vw(15px, $desktop);
     }
     @media (min-width: $desk_large) {
       height: vw(60px, $desktop_large);
-      margin: vw(10px, $desktop_large) 0 vw(20px, $desktop_large);
+      margin: vw(15px, $desktop_large) 0 vw(20px, $desktop_large);
       border-radius: vw(15px, $desktop_large);
     }
     // Стрелка после текста (для <button>; у input[type=submit] псевдоэлементов нет).
